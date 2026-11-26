@@ -737,6 +737,19 @@ blocks with PLS instead of many single tests.
   The D20 seven stay excluded (`results/w25/excluded_infants.csv`); the
   builder reports their values on the new stack.
 
+**Addendum 2, 2026-11-26 (Natalia; before Anchal's stack arrived).**
+- **Correction across the two PLS analyses:** Benjamini–Hochberg FDR over
+  the two LV1 permutation p-values (q < 0.05: both pass if both p ≤ 0.05;
+  otherwise the smaller passes if p ≤ 0.025). LV2 onwards (deflated) is
+  tested only within an analysis whose LV1 passes, in order, stopping at
+  the first LV with p ≥ 0.05 (sequential gatekeeping, so later, mostly
+  noise LVs do not enlarge the family).
+- **The D20 seven:** excluded, no with-them check (their data are flawed).
+- **Total-weight rule:** if any age-adjusted lobe value correlates
+  |r| ≥ 0.3 with total weight (after PMA), or edge count varies with PMA,
+  PLS is repeated with total weight (and edge count) as covariates, as a
+  labelled sensitivity analysis.
+
 ---
 
 ## Open — needs a decision or an answer
