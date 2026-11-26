@@ -25,6 +25,10 @@ PLS 2, behaviour: the 7 CBCL syndrome t-scores + 3 ECBQ scales, infants with
   at CBCL and at ECBQ. behaviour_rank: the same with each behaviour scale
   rank-transformed first (CBCL floor at 50).
 
+Primary family (D24 addendum 2): prs_condition and behaviour. BH FDR over
+their two LV1 p-values; later LVs tested in order only where LV1 passes.
+The other analyses are sensitivity analyses.
+
 Each analysis: 10,000 family-block permutations, 10,000 family bootstraps
 (Procrustes-aligned), and a train -> validation replication (saliences from
 the training infants, latent correlation in the validation infants,
@@ -103,6 +107,32 @@ def run_one(name, d, ycols, covfun, rank, n_perm, n_boot):
                 lv1_stable_bsr258=stable[["block", "variable", "bsr", "r_structure"]].round(3).to_dict("records"))
 
 
+PRIMARY_PLS = ("prs_condition", "behaviour")
+
+
+def primary_family(out, alpha=0.05):
+    """D24 addendum 2: BH FDR over the two primary LV1 p-values; within an
+    analysis whose LV1 passes, LV2, LV3, ... are tested in order at alpha and
+    the sequence stops at the first LV with p >= alpha."""
+    res = {a["name"]: a for a in out if a["name"] in PRIMARY_PLS}
+    p1 = np.array([res[n]["lvs"][0]["p_perm"] for n in PRIMARY_PLS])
+    order = np.argsort(p1)
+    q = np.empty(2)
+    q[order[1]] = p1[order[1]]
+    q[order[0]] = min(p1[order[0]] * 2, q[order[1]])
+    fam = {}
+    for n, qi in zip(PRIMARY_PLS, q):
+        sig = []
+        if qi < alpha:
+            sig = [1]
+            for lv in res[n]["lvs"][1:]:
+                if lv["p_perm"] >= alpha:
+                    break
+                sig.append(lv["lv"])
+        fam[n] = dict(lv1_p=float(p1[PRIMARY_PLS.index(n)]), lv1_q_bh=float(qi), significant_lvs=sig)
+    return fam
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--positions", default="positions_scaled.csv")
@@ -128,7 +158,7 @@ def main():
         out.append(run_one(name, b, CBCL + ECBQ, behaviour_covariates, rank, a.n_perm, a.n_boot))
 
     summ = dict(run=paths.RUN, positions=a.positions, n_perm=a.n_perm, n_boot=a.n_boot,
-                psych_scores=psych, analyses=out)
+                psych_scores=psych, analyses=out, primary=primary_family(out))
     (OUT / "pls_summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps(summ, indent=1, default=float))
 
