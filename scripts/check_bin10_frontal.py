@@ -9,7 +9,7 @@ asks which frontal regions carry the low values and whether those infants
 differ in scan quality, radiology score or age, and reports the skew with them
 set aside and after a log transform. Training infants only.
 
-Writes results/bin10/pilot/frontal_check.json and figures/bin10/b4b_frontal_check.
+Writes results/bin10/pilot/frontal_check.json and figures/archive/bin10/b4b_frontal_check.
 """
 
 import json
@@ -27,7 +27,7 @@ from scripts.pilot_bin10 import Curve
 
 FEAT = paths.PROJECT / "results" / "features"
 OUT = paths.PROJECT / "results" / "bin10" / "pilot"
-FIG = paths.PROJECT / "figures" / "bin10"
+FIG = paths.PROJECT / "figures" / "archive" / "bin10"
 Z_CUT = -3.0
 COVARIATES = ["scan_age", "birth_age", "qc_dmri_eddy_rel_motion", "radiology_score",
               "density_unthresh"]

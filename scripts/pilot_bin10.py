@@ -13,7 +13,7 @@ fixed before looking (RESEARCH_PLAN_BIN10.md, step 1):
   d  structure in the spread (share of the first principal component)
   e  distribution (skew)
 
-Writes results/bin10/pilot/pilot_summary.json and figures/bin10/b1-b4.
+Writes results/bin10/pilot/pilot_summary.json and figures/archive/bin10/b1-b4.
 """
 
 import json
@@ -32,7 +32,7 @@ from scripts.build_bin10 import lobe_means, GROUP_NAMES, DENSITIES
 
 FEAT = paths.PROJECT / "results" / "features"
 OUT = paths.PROJECT / "results" / "bin10" / "pilot"
-FIG = paths.PROJECT / "figures" / "bin10"
+FIG = paths.PROJECT / "figures" / "archive" / "bin10"
 T = np.linspace(27, 45, 181)
 N_BOOT = 200
 MEASURES = {"communicability": "communicability", "between_lobe_share": "between-lobe share"}

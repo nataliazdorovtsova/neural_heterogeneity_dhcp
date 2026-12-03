@@ -2,7 +2,7 @@
 
     python scripts/fig_bin10_k_both.py      # after compare_models for bin10 and bin10_no7
 
-Reads results/{bin10,bin10_no7}/selection.json; writes figures/bin10/b5b_k_both.
+Reads results/{bin10,bin10_no7}/selection.json; writes figures/archive/bin10/b5b_k_both.
 """
 
 import json
@@ -36,7 +36,7 @@ def main():
     ax.text(0.98, 0.04, "above 0: one group predicts better", transform=ax.transAxes, ha="right",
             fontsize=fs.NOTE_SIZE, color=fs.TEXT_SECONDARY)
     ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=1)
-    fs.save_figure(fig, paths.PROJECT / "figures" / "bin10" / "b5b_k_both")
+    fs.save_figure(fig, paths.PROJECT / "figures" / "archive" / "bin10" / "b5b_k_both")
 
 
 if __name__ == "__main__":

@@ -57,7 +57,11 @@ def main():
 
     sel = json.loads((paths.RESULTS / "selection.json").read_text())
     coh, Xraw = load_validation()
-    assert len(coh) == 101, f"expected 101 validation infants, found {len(coh)}"
+    n_val = len(pd.read_csv(paths.RESULTS / "cohort" / "validation_split.csv"))   # 101; 102 in w25 (twins kept together)
+    n_val -= len(set(pd.read_csv(paths.EXCLUDE).dhcp_id.astype(str)) &
+                 set(pd.read_csv(paths.RESULTS / "cohort" / "validation_split.csv").dhcp_id.astype(str))) \
+        if paths.EXCLUDE.exists() else 0
+    assert len(coh) == n_val, f"expected {n_val} validation infants, found {len(coh)}"
     t = coh.scan_age.values if CLOCK == "pma" else coh.pna.values
     B = splines.basis(t)
     n_clipped = int(((t < splines.LO) | (t > splines.HI)).sum())
