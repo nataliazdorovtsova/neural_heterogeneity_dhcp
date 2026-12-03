@@ -59,7 +59,10 @@ LOBES = [f"z_{n}" for n in GROUP_NAMES]
 # short names from the loadings of C(40) (results/<run>/scale/summary.json)
 AXIS_LABELS = {"axis1": "axis 1\nfrontal vs limbic R, subcortical",
                "axis2": "axis 2\nsubcortical, occipital vs limbic L",
-               "axis3": "axis 3\nparietal vs occipital, limbic"}
+               "axis3": "axis 3\nparietal vs occipital, limbic"}       # bin10 (S36)
+if (paths.RESULTS / "axis_labels.json").exists():                    # other runs: written after step 3
+    AXIS_LABELS = {k: v.replace("\\n", "\n") for k, v in
+                   json.loads((paths.RESULTS / "axis_labels.json").read_text()).items()}
 BIO = ["ga_birth", "preterm", "male", "birth_weight_z", "head_circumference", "radiology"]
 ARTEFACT = ["log_motion", "density_unthresh"]
 EXPLORATORY = ["mother_education"]

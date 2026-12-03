@@ -173,7 +173,7 @@ def fig_comparison(df, kk, sel, n):
              "= 1 SE of the difference to the best model. B: error bars = 95% interval.\n"
              "Selection rule: fewest parameters within 1 SE of the best.",
              fontsize=fs.NOTE_SIZE, color=fs.TEXT_SECONDARY, va="top")
-    name = "b5_model_selection" if paths.RUN.startswith("bin10") else "fig7_model_comparison"
+    name = "b5_model_selection" if paths.RUN.startswith(("bin10", "w25")) else "fig7_model_comparison"
     return fs.save_figure(fig, paths.FIGURES / name)
 
 

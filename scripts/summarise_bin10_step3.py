@@ -212,8 +212,8 @@ def main():
     # --- artefacts and the low infants -------------------------------------------------
     motion = resid_on_age(t, coh.qc_dmri_eddy_rel_motion.values.astype(float))
     dens = resid_on_age(t, coh.density_unthresh.values.astype(float))
-    low7 = set(pd.read_csv(paths.PROJECT / "results" / "bin10_no7" / "excluded_infants.csv")
-               .dhcp_id.astype(str))
+    low7 = set(pd.read_csv(paths.EXCLUDE if paths.EXCLUDE.exists() else
+                           paths.PROJECT / "results" / "bin10_no7" / "excluded_infants.csv").dhcp_id.astype(str))
     small = small_group_ids()
     ids = coh.dhcp_id.astype(str).values
     in7, insmall = np.isin(ids, list(low7)), np.isin(ids, list(small))

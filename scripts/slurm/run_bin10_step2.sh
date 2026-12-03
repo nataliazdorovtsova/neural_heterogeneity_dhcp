@@ -23,7 +23,7 @@ jid() {
   if (( ${#DRY[@]} )); then echo "DRY$RANDOM"; else echo "$out" | awk '/^submitted array job/ {print $4}'; fi
 }
 
-for RUN in bin10 bin10_no7; do
+for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
   R="export NH_RUN=${RUN};"
   CV=$(jid --name ${RUN}_cv --tasks 14 --cpus 4 --mem 8G --concurrent 14 \
     --cmd "$R K=(1 1 1 1 1 1 1 2 2 2 2 2 2 2); Q=(0 1 2 3 4 5 6 0 1 2 3 4 5 6); python scripts/run_spec.py --n-iter 1000 --K \${K[\$SLURM_ARRAY_TASK_ID]} --q \${Q[\$SLURM_ARRAY_TASK_ID]}")
@@ -31,7 +31,7 @@ for RUN in bin10 bin10_no7; do
     --cmd "$R python scripts/compare_models.py && python scripts/collect_sweep.py")
   FIN=$(jid --name ${RUN}_final --tasks 2 --cpus 4 --mem 8G --concurrent 2 --after "$SEL" \
     --cmd "$R A=('--from-selection selected' '--from-selection runner_up'); python scripts/fit_final.py --skip-existing \${A[\$SLURM_ARRAY_TASK_ID]}")
-  if [[ "$RUN" == "bin10" ]]; then
+  if [[ "$RUN" == "bin10" || "$RUN" == "w25" ]]; then
     VAL=$(jid --name ${RUN}_valid --tasks 1 --cpus 2 --mem 8G --after "$FIN" \
       --cmd "$R python scripts/validate_once.py")
     echo "$RUN: cv $CV -> select $SEL -> final $FIN -> valid $VAL" >&2

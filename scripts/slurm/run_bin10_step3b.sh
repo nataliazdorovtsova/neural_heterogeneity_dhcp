@@ -18,7 +18,8 @@ for a in "$@"; do
   [[ "$a" == "--dry-run" ]] && DRY=(--dry-run)
   [[ "$a" == "--from-select" ]] && FROM_SELECT=1
 done
-RUN=bin10_no7
+RUN=${NH_PIPE_RUNS:-bin10_no7}   # NH_PIPE_RUNS=w25 for run w25
+CONC=${NH_PIPE_CONC:-24}
 R="export NH_RUN=${RUN};"
 N_SPECS=39   # len(scripts/run_scale_cv.SPECS): L0 q0-7, L1 q0-7, L2 q1-7, L1+motion q0-7, L1 hinge q0-7
 
@@ -30,7 +31,7 @@ jid() {
 
 AFTER=()
 if (( ! FROM_SELECT )); then
-  CV=$(jid --name ${RUN}_scalecv --tasks "$N_SPECS" --cpus 4 --mem 8G --concurrent 24 \
+  CV=$(jid --name ${RUN}_scalecv --tasks "$N_SPECS" --cpus 4 --mem 8G --concurrent "$CONC" \
     --cmd "$R python scripts/run_scale_cv.py --index \$SLURM_ARRAY_TASK_ID")
   AFTER=(--after "$CV")
 else

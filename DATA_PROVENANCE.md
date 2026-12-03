@@ -19,12 +19,21 @@ unchanged after copying).
 
 All 41 files verified byte-for-byte identical to source with `diff -r` / `cmp`.
 
+**Added 2026-12-03 (D24, run `w25`):** `data/connectomes/consbin_plus_maxmst_n753_nbins10_keep25/`
+(7 files, 49 MB) from `/imaging/astle/ab15/connectomes/consbin_plus_maxmst_n753_nbins10_keep25/`
+(files dated 2026-12-01). Group consensus mask (1,001 edges: 25% kept within each
+of 10 distance bins) ∪ each session's maximum-weight spanning tree; original µ
+weights. All 7 files sha256-identical to source; `participants_with_index.csv`
+is identical to the perbin25 one (same 753 sessions, same order).
+
 ### Checksums (sha256) of the files that matter
 
 ```
 c4f95936d32988b2aa6dc4ab3c723252ed298ca51235fd22dc07bca46586dd10  connectomes/perbin25_mst_n753/weighted_perbin_retain25_mst.npy
 2d2e9a231c1e02c4c94a5723dc3dc26a1f47893d9d6df6bce244b1359da998e7  connectomes/unthresholded_n753/mu_unthresholded_stack.npy
 29cba2386bef805f55e5b9357a8639d57929baf252fa10ac2bc0a07456663847  connectomes/perbin25_mst_n753/participants_with_index.csv
+d8d4905654ff521bbee68848b270c186430b05c088ae596d2471f4a3939abd31  connectomes/consbin_plus_maxmst_n753_nbins10_keep25/weighted_consbin_plus_maxmst_nbins10_keep25.npy
+a44c085b980a30cf305a8644358cebee28869bcfa825f541845ba974eb9a08cd  connectomes/consbin_plus_maxmst_n753_nbins10_keep25/edge_mask_group_upper.npy
 6111bbd137111d7d5fe3642ad6995423c3b3f7efb410d595a556f55c32f78fef  behaviour_outcomes/cbcl_clean.csv
 53a22a495cfcc0694031520c82bdfb115f64e7d7abc1d162c38115c073579e5b  behaviour_outcomes/demographics.csv
 51fd2da03815c8eb40e451321b14d2e9017f7713096c5d243b731720d07aba62  behaviour_outcomes/ecbq_clean.csv

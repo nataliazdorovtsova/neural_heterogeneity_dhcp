@@ -25,6 +25,10 @@ PLS 2, behaviour: the 7 CBCL syndrome t-scores + 3 ECBQ scales, infants with
   at CBCL and at ECBQ. behaviour_rank: the same with each behaviour scale
   rank-transformed first (CBCL floor at 50).
 
+*_totals (when results/<run>/network_totals.csv exists): the primary
+analyses with total edge weight and edge count as extra covariates
+(sensitivity, D24 addendum 2).
+
 Primary family (D24 addendum 2): prs_condition and behaviour. BH FDR over
 their two LV1 p-values; later LVs tested in order only where LV1 passes.
 The other analyses are sensitivity analyses.
@@ -68,6 +72,22 @@ def prs_covariates(d):
 def behaviour_covariates(d):
     return np.column_stack([np.ones(len(d)), d.male, d.ga_birth, rcs(d.scan_age.values), d.age_cbcl_clean,
                             d.age_ecbq_clean])
+
+
+def with_totals(covfun):
+    """Sensitivity (D24 addendum 2): + total edge weight and number of non-zero
+    edges of the infant's network (results/<run>/network_totals.csv)."""
+    return lambda d: np.column_stack([covfun(d), d.total_weight, d.n_edges])
+
+
+def add_totals(d):
+    f = paths.RESULTS / "network_totals.csv"
+    if not f.exists():
+        return d, False
+    t = pd.read_csv(f)[["session", "total_weight", "n_edges"]]
+    d = d.merge(t, on="session", how="left")
+    assert d.total_weight.notna().all()
+    return d, True
 
 
 def run_one(name, d, ycols, covfun, rank, n_perm, n_boot):
@@ -150,12 +170,20 @@ def main():
     out = [run_one("prs_condition", d, PER_CONDITION, prs_covariates, False, a.n_perm, a.n_boot),
            run_one("prs_psych", d, psych, prs_covariates, False, a.n_perm, a.n_boot),
            run_one("prs_all48", d, scores, prs_covariates, False, a.n_perm, a.n_boot)]
+    d, totals = add_totals(d)
+    if totals:
+        out.append(run_one("prs_condition_totals", d, PER_CONDITION, with_totals(prs_covariates), False,
+                           a.n_perm, a.n_boot))
 
     b = load_behaviour(a.positions)
     b = b.dropna(subset=CBCL + ECBQ + LOBES + ["age_cbcl_clean", "age_ecbq_clean", "ga_birth", "scan_age"])
     b = b.reset_index(drop=True)
     for name, rank in (("behaviour", False), ("behaviour_rank", True)):
         out.append(run_one(name, b, CBCL + ECBQ, behaviour_covariates, rank, a.n_perm, a.n_boot))
+    b, totals = add_totals(b)
+    if totals:
+        out.append(run_one("behaviour_totals", b, CBCL + ECBQ, with_totals(behaviour_covariates), False,
+                           a.n_perm, a.n_boot))
 
     summ = dict(run=paths.RUN, positions=a.positions, n_perm=a.n_perm, n_boot=a.n_boot,
                 psych_scores=psych, analyses=out, primary=primary_family(out))

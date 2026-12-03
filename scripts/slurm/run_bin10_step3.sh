@@ -22,7 +22,7 @@ jid() {
   if (( ${#DRY[@]} )); then echo "DRY$RANDOM"; else echo "$out" | awk '/^submitted array job/ {print $4}'; fi
 }
 
-for RUN in bin10 bin10_no7; do
+for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
   Q=$(python3 -c "import json; print(json.load(open('${PROJECT}/results/${RUN}/selection.json'))['selected']['q'])")
   R="export NH_RUN=${RUN};"
   BOOT=$(jid --name ${RUN}_boot --tasks 10 --cpus 4 --mem 8G --concurrent 8 \
