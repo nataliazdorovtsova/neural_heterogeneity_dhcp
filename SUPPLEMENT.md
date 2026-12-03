@@ -2156,3 +2156,86 @@ with polygenic scores or 18-month behaviour, also when the tests are pooled
 into one latent variable. The pipeline is ready for the denser weighted
 networks.
 
+
+## S43 Run w25: weighted dense networks, steps 1–6 and PLS (D24)
+
+*2026-12-03. Data: Anchal's group consensus mask (1,001 edges) ∪ each
+infant's maximum spanning tree, original weights
+(`data/connectomes/consbin_plus_maxmst_n753_nbins10_keep25/`,
+DATA_PROVENANCE.md). Twin-safe cohort (`scripts/make_family_cohort.py`:
+568 train, 102 validation; 9 infants moved across the split, 26 across
+folds). The D20 seven excluded (D24 addendum 2). Numbers:
+`results/w25/`; figures: `figures/w25/` (README there).*
+
+**Features (`scripts/build_dense_lobes.py`).** 670 sessions; 952–1,077
+edges (median density 0.27; r = −0.43 with PMA at scan); total weight
+r = 0.90 with PMA. Weighted communicability per lobe (strength-normalised).
+Age model chosen on held-out log density (5 family folds, one-SE rule): M1,
+one age scale shared by all lobes (M2 −5.1, SE 14.2; M0 −51.1, SE 19.6).
+After adjustment |r(z, PMA)| ≤ 0.04 and |r(z, total weight | PMA)| ≤ 0.14.
+The D20 seven are outliers again (frontal z −7 to −9).
+
+**Step 2, model selection (`compare_models.py`, b5).** One-SE rule over
+K = 1–4, q = 0–7: **K = 1, q = 7** (best K2q6; K1q7 −22.7, SE 30.4).
+Before q = 7 was added the rule chose K2q6; the validation infants (second
+look) scored K2q6 over K1q5 by 17.4 (SE 14.9). K1q7 is not validation-scored.
+The K2q6 small group (73 infants, 13%) was younger (PMA 37.7 vs 40.7 wk),
+more often preterm (55% vs 24%) and moved more (1.85 vs 1.53): read as the
+end of a continuum.
+
+**Step 3, axes (b6–b9).** Variance shares 18.6, 16.5, 15.1, 11.6%. Axes 1–3
+beat the permutation null (p_fwe = 0.001 each); axis 4 does not (0.73).
+Axis 1: temporal, frontal vs parietal, occipital. Axis 2: frontal, occipital
+vs parietal, limbic. Axis 3: parietal vs limbic. Split-half medians 0.59,
+0.56, 0.65 (chance 95th 0.64, 0.60, 0.65). |r| with motion and density
+≤ 0.14.
+
+**Step 3b, spread with age (b7b).** One shared age scale, quadratic,
+selected (L1_q7; +42.3 log density over constant spread, SE 18.0). Spread
+falls with age: about 1.33 × the 40-week spread at 30 weeks (95% CI
+1.21–1.43; 498 bootstraps). Axes nearly unchanged by the scaling (cosines
+0.99). Axes of infants < 37 vs ≥ 37 weeks: angles within random-split
+null (p = 0.17, 0.63, 0.36). Motion check: adding motion to the scale gains
+17–24 (SE 10–11) per fold; not in the selected model.
+
+**Step 4, infant characteristics (b10; n = 663).** One test passes
+Bonferroni (18 tests): axis 3 ~ male, β = −0.24 (95% CI −0.39 to −0.09),
+p_bonf = 0.039; holds in training only, without < 32 weeks, with motion,
+and with constant spread (β −0.21 to −0.26). GA at birth does not pass, so
+b10b is not made. Artefact checks: motion goes with axes 1 and 3
+(β 0.14, 0.15) and density before threshold with axis 3 (0.16). No lobe
+test passes FDR.
+
+**Steps 5, 5b, polygenic scores (b11, b11b; n = 411).** Nothing passes:
+smallest primary q = 0.73 (OCD on axis 3, p = 0.06); genetic factors
+smallest q = 0.37 (compulsive on axis 3, p = 0.024). No lobe or
+interaction test passes.
+
+**Step 6, behaviour at 18 months (b12; n = 518 CBCL, 516 ECBQ).** One axis
+test passes BH FDR (30 tests): somatic complaints ~ axis 2, β = 0.13
+(0.06–0.21), q = 0.021, unchanged with mother's education (0.13) and in
+training only (0.14). It does **not** hold as a rank correlation (ρ = 0.09,
+q_rank = 0.64): 68% of infants are at the CBCL floor of 50, so the linear
+fit rests on few high scores. Not read as a finding. No lobe test passes
+(smallest q = 0.09).
+
+**PLS (`scripts/run_pls.py`, b13; 10,000 permutations and bootstraps).**
+
+| analysis | n | Y | LV1 covariance share | LV1 p | validation r (p) |
+|---|---|---|---|---|---|
+| PRS, one per condition (primary) | 411 | 12 | 35% | 0.47 (q 0.47) | −0.10 (0.62) |
+| PRS, 27 psychiatric | 411 | 27 | 30% | 0.68 | −0.03 (0.56) |
+| PRS, all 48 | 411 | 48 | 25% | 0.74 | −0.09 (0.73) |
+| PRS + network totals | 411 | 12 | 33% | 0.55 | −0.07 (0.49) |
+| behaviour (primary) | 515 | 10 | 41% | 0.10 (q 0.21) | 0.20 (0.039) |
+| behaviour, ranks | 515 | 10 | 42% | 0.12 | 0.19 (0.032) |
+| behaviour + network totals | 515 | 10 | 39% | 0.13 | 0.14 (0.098) |
+
+No LV passes the D24 rule. The behaviour LV1 (right limbic with withdrawn
+behaviour and negative affect) replicates weakly in the validation infants
+but is not significant in the full sample.
+
+**Reading.** The denser weighted networks give three stable axes of lobe
+communicability, as bin10 did. Apart from sex on axis 3, these axes and the
+lobe values do not covary with infant characteristics, polygenic scores or
+18-month behaviour beyond chance.
