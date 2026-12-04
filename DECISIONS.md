@@ -752,6 +752,45 @@ blocks with PLS instead of many single tests.
 
 ---
 
+## D25. Run o25: each infant's own 25% network; 10 polygenic scores in the PLS
+
+*2026-12-04. Natalia, after the w25 results (S43). Defined after w25 was
+seen; w25 (D24) stays the reported pre-specified result. Committed before
+o25 was run.*
+
+**Why.** w25 lost the positive control: GA at birth went with bin10 axis 2
+and 3 lobes, but with nothing in w25 (S43). In Anchal's stack 1,001 of about
+1,070 edges are the same group mask in every infant, so only the weights
+differ, and total weight correlates r = 0.90 with PMA. Natalia: go back to
+the original weighted connectomes, which keep each infant's own topology,
+and use fewer polygenic scores in the PLS.
+
+**Decision.**
+- **Run `o25`** (paths.RUNS): the w25 pipeline (D24 and its addenda:
+  weighted communicability, 12 lobes, age adjustment chosen as in D24,
+  steps 1–6, the two PLS analyses, BH FDR over the two LV1 p-values,
+  total-weight sensitivity) on `data/connectomes/perbin25_mst_n753/
+  weighted_perbin_retain25_mst.npy`: each infant's own top 25% of edges in
+  each distance bin plus their own maximum spanning tree, weighted (the
+  stack of runs v1 and d18). Same cohort as w25 (twins kept together; files
+  copied from `results/w25/cohort/`), the D20 seven excluded.
+- **Positive control:** GA at birth in step 4 (axes and lobes, as bin10
+  and w25). Reported first. If o25 also misses GA at birth, its null
+  results on polygenic scores and behaviour are not taken as evidence of
+  no effect.
+- **PLS 1 polygenic block: the 10 D22 scores** (the step 5 primary family,
+  chosen before step 5; the first 10 rows of figure b11). The 12-score
+  block of D24 becomes a sensitivity analysis. `run_pls.py --prs-primary d22`.
+- **The same 10-score PLS on w25** (`results/w25/pls_w25_d22/`, figure
+  `b13b_pls_d22`), labelled exploratory, so the effect of the smaller block
+  can be seen on the same lobe values.
+- Step 2 sweeps q = 0–7 from the start (w25 needed q = 7 added later).
+- The selected o25 model is not scored on the validation infants (they
+  were already used for v1, d18, bin10 and w25); that needs a separate
+  decision.
+
+---
+
 ## Open — needs a decision or an answer
 - **How to handle the per-infant global weight scale** (S29, S32). Axis 2
   ≈ total edge weight (r = 0.89). Max normalisation of clustering creates

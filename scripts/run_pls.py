@@ -11,7 +11,11 @@ S42) or positions_<tag>.csv from scripts/build_dense_lobes.py (D24).
 Output: results/<run>/pls/ for positions_scaled.csv, else pls_<tag>/.
 
 PLS 1, polygenic scores (n = 411, EUR ancestry, D9):
-  prs_condition  main: one score per condition (12; Natalia, 2026-11-19).
+  prs_d22        main with --prs-primary d22 (D25; run o25 and the w25
+                 re-analysis): the 10 pre-specified scores of D22 (the
+                 primary family of step 5, first 10 rows of figure b11).
+                 prs_condition is then a sensitivity analysis.
+  prs_condition  main by default (D24): one score per condition (12; Natalia, 2026-11-19).
                  The 27 psychiatric / neurodevelopmental scores cover 12
                  conditions; several have near-copies (ADHD r = 0.94, eight
                  autism variants) that PLS would over-weight. Per condition:
@@ -29,7 +33,7 @@ PLS 2, behaviour: the 7 CBCL syndrome t-scores + 3 ECBQ scales, infants with
 analyses with total edge weight and edge count as extra covariates
 (sensitivity, D24 addendum 2).
 
-Primary family (D24 addendum 2): prs_condition and behaviour. BH FDR over
+Primary family (D24 addendum 2): prs_condition (or prs_d22, D25) and behaviour. BH FDR over
 their two LV1 p-values; later LVs tested in order only where LV1 passes.
 The other analyses are sensitivity analyses.
 
@@ -51,7 +55,7 @@ from scipy import stats
 import paths
 from model import pls as P
 from scripts.run_bin10_step4 import LOBES, rcs
-from scripts.run_bin10_step5 import load as load_prs, NEURO, BRAIN
+from scripts.run_bin10_step5 import load as load_prs, NEURO, BRAIN, PRIMARY as D22
 from scripts.run_bin10_step6 import load as load_behaviour, CBCL, ECBQ
 
 OUT = paths.RESULTS / "pls"
@@ -127,7 +131,7 @@ def run_one(name, d, ycols, covfun, rank, n_perm, n_boot):
                 lv1_stable_bsr258=stable[["block", "variable", "bsr", "r_structure"]].round(3).to_dict("records"))
 
 
-PRIMARY_PLS = ("prs_condition", "behaviour")
+PRIMARY_PLS = ("prs_condition", "behaviour")   # D24; ("prs_d22", "behaviour") with --prs-primary d22 (D25)
 
 
 def primary_family(out, alpha=0.05):
@@ -158,21 +162,32 @@ def main():
     ap.add_argument("--positions", default="positions_scaled.csv")
     ap.add_argument("--n-perm", type=int, default=10_000)
     ap.add_argument("--n-boot", type=int, default=10_000)
+    ap.add_argument("--prs-primary", choices=("condition12", "d22"), default="condition12",
+                    help="primary polygenic block: 12 scores, one per condition (D24), or the 10 D22 scores (D25)")
+    ap.add_argument("--out", help="output folder name under results/<run>/ (default: from --positions)")
     a = ap.parse_args()
-    global OUT
-    if a.positions != "positions_scaled.csv":
+    global OUT, PRIMARY_PLS
+    if a.out:
+        OUT = paths.RESULTS / a.out
+    elif a.positions != "positions_scaled.csv":
         OUT = paths.RESULTS / ("pls_" + a.positions.removeprefix("positions_").removesuffix(".csv"))
     OUT.mkdir(parents=True, exist_ok=True)
+    prs_main = "prs_d22" if a.prs_primary == "d22" else "prs_condition"
+    PRIMARY_PLS = (prs_main, "behaviour")
 
     d, scores = load_prs(a.positions)
     psych = [s for s in scores if s not in NEURO + BRAIN]
     assert set(PER_CONDITION) <= set(psych) and len(psych) == 27
-    out = [run_one("prs_condition", d, PER_CONDITION, prs_covariates, False, a.n_perm, a.n_boot),
-           run_one("prs_psych", d, psych, prs_covariates, False, a.n_perm, a.n_boot),
-           run_one("prs_all48", d, scores, prs_covariates, False, a.n_perm, a.n_boot)]
+    assert len(D22) == 10 and set(D22) <= set(psych)
+    main_cols = D22 if prs_main == "prs_d22" else PER_CONDITION
+    out = [run_one(prs_main, d, main_cols, prs_covariates, False, a.n_perm, a.n_boot)]
+    if prs_main == "prs_d22":
+        out.append(run_one("prs_condition", d, PER_CONDITION, prs_covariates, False, a.n_perm, a.n_boot))
+    out += [run_one("prs_psych", d, psych, prs_covariates, False, a.n_perm, a.n_boot),
+            run_one("prs_all48", d, scores, prs_covariates, False, a.n_perm, a.n_boot)]
     d, totals = add_totals(d)
     if totals:
-        out.append(run_one("prs_condition_totals", d, PER_CONDITION, with_totals(prs_covariates), False,
+        out.append(run_one(f"{prs_main}_totals", d, main_cols, with_totals(prs_covariates), False,
                            a.n_perm, a.n_boot))
 
     b = load_behaviour(a.positions)
@@ -186,7 +201,7 @@ def main():
                            a.n_perm, a.n_boot))
 
     summ = dict(run=paths.RUN, positions=a.positions, n_perm=a.n_perm, n_boot=a.n_boot,
-                psych_scores=psych, analyses=out, primary=primary_family(out))
+                prs_primary=a.prs_primary, primary_analyses=list(PRIMARY_PLS), psych_scores=psych, analyses=out, primary=primary_family(out))
     (OUT / "pls_summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps(summ, indent=1, default=float))
 

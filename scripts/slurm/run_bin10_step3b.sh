@@ -31,7 +31,8 @@ jid() {
 
 AFTER=()
 if (( ! FROM_SELECT )); then
-  CV=$(jid --name ${RUN}_scalecv --tasks "$N_SPECS" --cpus 4 --mem 8G --concurrent "$CONC" \
+  # NH_PIPE_AFTER=<jobid>: wait for that job (e.g. the feature build)
+  CV=$(jid --name ${RUN}_scalecv --tasks "$N_SPECS" --cpus 4 --mem 8G --concurrent "$CONC" ${NH_PIPE_AFTER:+--after $NH_PIPE_AFTER} \
     --cmd "$R python scripts/run_scale_cv.py --index \$SLURM_ARRAY_TASK_ID")
   AFTER=(--after "$CV")
 else

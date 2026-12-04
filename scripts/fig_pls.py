@@ -22,9 +22,10 @@ import figstyle as fs
 from scripts.build_bin10 import GROUP_NAMES
 from scripts.run_bin10_step6 import LABEL as BEHAVIOUR_LABEL
 
-ROWS = (("prs_condition", "Polygenic scores (one per condition) × lobes"),
-        ("behaviour", "Behaviour at 18 months (CBCL, ECBQ) × lobes"))
-PRS_LABEL = {"adhd2022": "ADHD", "asd2019": "autism", "an2019": "anorexia nervosa", "anx2024": "anxiety",
+TITLES = {"prs_condition": "Polygenic scores (one per condition) × lobes",
+          "prs_d22": "Polygenic scores (10 pre-specified, D22) × lobes",
+          "behaviour": "Behaviour at 18 months (CBCL, ECBQ) × lobes"}
+PRS_LABEL = {"adhd2022": "ADHD", "asd2019": "autism", "asd_early_2025": "autism, early diagnosis", "an2019": "anorexia nervosa", "anx2024": "anxiety",
              "bip2024_noUKBB": "bipolar disorder", "insomnia2017": "insomnia", "mdd2025_noUKBB": "depression",
              "ocd2024": "OCD", "panic2019": "panic disorder", "ptsd2019": "PTSD", "scz2022": "schizophrenia",
              "sud2023": "substance use"}
@@ -47,15 +48,17 @@ def ci_panel(ax, df, labels, colour):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=f"pls_{paths.RUN}")
+    ap.add_argument("--name", default="b13_pls", help="figure file name")
     a = ap.parse_args()
     src = paths.RESULTS / a.dir
     summ = json.loads((src / "pls_summary.json").read_text())
     prim = summ["primary"]
+    rows = [(n, TITLES[n]) for n in summ.get("primary_analyses", ["prs_condition", "behaviour"])]
     fs.apply_style()
     fig = plt.figure(figsize=(17, 12))
     gs = fig.add_gridspec(2, 3, width_ratios=[0.9, 1, 1], wspace=0.55, hspace=0.45,
                           left=0.07, right=0.98, top=0.92, bottom=0.1)
-    for i, (name, title) in enumerate(ROWS):
+    for i, (name, title) in enumerate(rows):
         lv = pd.read_csv(src / f"{name}_lvs.csv").head(N_LV)
         sal = pd.read_csv(src / f"{name}_saliences.csv")
         n = next(x["n"] for x in summ["analyses"] if x["name"] == name)
@@ -87,7 +90,7 @@ def main():
              "covariates. 10,000 family-block permutations (deflated for LV ≥ 2) and 10,000 family bootstraps.\n"
              "Middle and right: LV1 only; filled points |bootstrap ratio| ≥ 2.58. An LV is interpreted only if it "
              "passes the FDR rule (D24 addendum 2).", fontsize=fs.NOTE_SIZE - 1, color=fs.TEXT_SECONDARY, va="bottom")
-    fs.save_figure(fig, paths.FIGURES / "b13_pls")
+    fs.save_figure(fig, paths.FIGURES / a.name)
 
 
 if __name__ == "__main__":
