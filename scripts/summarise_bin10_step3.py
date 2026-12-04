@@ -112,9 +112,15 @@ def small_group_ids():
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--q", type=int, help="the one-group model K = 1 at this q, when step 2 selected K = 2 "
+                    "(run o25, D25 note in S44); default: the selection, which must be K = 1")
+    a = ap.parse_args()
     sel = json.loads((paths.RESULTS / "selection.json").read_text())["selected"]
-    assert sel["K"] == 1
-    q = sel["q"]
+    if a.q is None:
+        assert sel["K"] == 1, "selection is K = 2: pass --q for the one-group model"
+    q = sel["q"] if a.q is None else a.q
     d = np.load(paths.RESULTS / "final" / f"K1_q{q}.npz")
     beta, W, psi, mu, sd = d["beta"][0], d["W"][0], d["psi"][0], d["mu"], d["sd"]
     C, ev_all, V = eig_axes(W, psi, q)

@@ -789,6 +789,15 @@ and use fewer polygenic scores in the PLS.
   were already used for v1, d18, bin10 and w25); that needs a separate
   decision.
 
+**Addendum, 2026-12-04 (Natalia; after step 2, before steps 3–6 were seen).**
+Step 2 selected K = 2, q = 7 (K = 1, q = 7 is 224 log units worse, SE 40).
+The small group (91 of 561 training infants, 16%) is younger at scan (median
+35.7 vs 40.7 weeks), born earlier (GA 33.3 vs 39.6 weeks) and moves more
+(1.86 vs 1.50): the preterm, high-motion end of a continuum, as in w25 and
+bin10, not a subtype. Step 3b models a spread that grows at young ages
+within one population. **Steps 3–6 use the one-group model K = 1, q = 7**
+(`summarise_bin10_step3.py --q`). The K = 2 selection is reported.
+
 ---
 
 ## Open — needs a decision or an answer

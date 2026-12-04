@@ -10,6 +10,8 @@
 #   split   10 split-halves at the selected q
 #   report  scripts/summarise_bin10_step3.py (summary, positions, figures b6-b9)
 # Concurrency keeps both runs together within the 128-CPU normal cap.
+# Always the one-group model K = 1 at the selected q (o25 selected K = 2, q = 7:
+# its small group is the preterm/motion end of a continuum, S44).
 set -euo pipefail
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SUBMIT="${PROJECT}/scripts/slurm/submit.sh"
@@ -26,12 +28,12 @@ for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
   Q=$(python3 -c "import json; print(json.load(open('${PROJECT}/results/${RUN}/selection.json'))['selected']['q'])")
   R="export NH_RUN=${RUN};"
   BOOT=$(jid --name ${RUN}_boot --tasks 10 --cpus 4 --mem 8G --concurrent 8 \
-    --cmd "$R python scripts/bootstrap.py --per-replicate --chunk \$SLURM_ARRAY_TASK_ID --n-boot 100")
+    --cmd "$R python scripts/bootstrap.py --per-replicate --q $Q --chunk \$SLURM_ARRAY_TASK_ID --n-boot 100")
   PERM=$(jid --name ${RUN}_perm --tasks 10 --cpus 4 --mem 8G --concurrent 6 \
     --cmd "$R python scripts/permutation_null.py --q $Q --chunk \$SLURM_ARRAY_TASK_ID --n-perm 100")
   SPLIT=$(jid --name ${RUN}_split --tasks 10 --cpus 4 --mem 8G --concurrent 2 \
     --cmd "$R python scripts/split_half.py --q $Q --n-match $Q --split \$SLURM_ARRAY_TASK_ID")
   REP=$(jid --name ${RUN}_step3 --tasks 1 --cpus 2 --mem 8G --after "${BOOT}:${PERM}:${SPLIT}" \
-    --cmd "$R python scripts/summarise_bin10_step3.py")
+    --cmd "$R python scripts/summarise_bin10_step3.py --q $Q")
   echo "$RUN (q = $Q): boot $BOOT, perm $PERM, split $SPLIT -> report $REP" >&2
 done
