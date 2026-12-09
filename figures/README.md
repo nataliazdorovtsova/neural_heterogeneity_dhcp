@@ -32,5 +32,6 @@ The names follow the bin10 steps:
 | `b12_outcomes` | 6: behaviour at 18 months | `scripts/run_bin10_step6.py` |
 | `b13_pls` | PLS: polygenic scores and behaviour × 12 lobes | `scripts/fig_pls.py` |
 | `b14_global_weight` | total connection weight and the genetic check (o25, D26) | `scripts/run_global_weight.py` |
+| `b15_lobe_strength` | lobe strength and the training / validation check (o25, D27) | `scripts/run_weight_followup.py` |
 
-`o25/` has the same figures as `w25/` (names as above) plus `b14_global_weight`.
+`o25/` has the same figures as `w25/` (names as above) plus `b14_global_weight` and `b15_lobe_strength`. `o25/iter2000/` keeps the step 3b–6 figures from the first step 3b fit (D27).

@@ -113,7 +113,7 @@ def stage_select():
     for s in range(10):
         p0 = ms.init_params(Xs, B, Z, q, layer, np.random.default_rng(s), h,
                             g_sd=0.0 if s == 0 else 0.2)
-        p, tr = ms.fit(Xs, B, Z, p0, h, layer=layer, q=q, n_iter=2000)
+        p, tr = ms.fit(Xs, B, Z, p0, h, layer=layer, q=q, n_iter=N_ITER)
         if best_fit is None or float(tr[-1]) > float(best_fit[1][-1]):
             best_fit = (p, np.asarray(tr))
     p, tr = best_fit
@@ -121,12 +121,13 @@ def stage_select():
     # the constant-spread model at the same q, for the axis comparison
     Z = ms.scale_design(t)
     p0f, tr0 = ms.fit(Xs, B, Z, ms.init_params(Xs, B, Z, q, 0, np.random.default_rng(0), h),
-                      h, layer=0, q=q, n_iter=2000)
+                      h, layer=0, q=q, n_iter=N_ITER)
     np.savez(OUT / "final_layer0.npz", layer=0, q=q, **{k: np.asarray(v) for k, v in p0f._asdict().items()})
     out = dict(best=best, selected=dict(name=sel["name"], layer=layer, q=q, curve=curve,
                                         total=float(sel.total), n_params=int(sel.n_params)),
                final=dict(objective=float(tr[-1]),
                           converged=bool(abs(tr[-1] - tr[-2]) / abs(tr[-1]) < 1e-6),
+                          n_iter=N_ITER, last_rel_change=float(abs(tr[-1] - tr[-2]) / abs(tr[-1])),
                           g=np.asarray(p.g).round(4).tolist()),
                within_1se=within.name.tolist(), motion_check=mot)
     (OUT / "selection.json").write_text(json.dumps(out, indent=2))
@@ -359,10 +360,16 @@ def figure(sel, layer, q, s0_hat, s_hat, s0_b, s_b, E, t, ev, V, Cs, obs, null):
     fs.save_figure(fig, paths.FIGURES / "b7b_spread_age_model")
 
 
+N_ITER = 2000
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=("select", "report"), required=True)
+    ap.add_argument("--n-iter", type=int, default=2000, help="iterations of the final fits (D27: 20000 for o25)")
     a = ap.parse_args()
+    global N_ITER
+    N_ITER = a.n_iter
     stage_select() if a.stage == "select" else stage_report()
 
 

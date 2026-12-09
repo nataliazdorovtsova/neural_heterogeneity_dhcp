@@ -2322,3 +2322,38 @@ smallest q = 0.28; lobes 8 of 120 at p < 0.05 (6 expected).
 **Bayley-III / Q-CHAT:** not in `dHCP_2026/data` (D26).
 
 Compute: ≈ 75 core-hours (o25), < 1 for D26.
+
+---
+
+## S45 Total connection weight: training vs validation, and lobe strength (D27)
+
+*2026-12-09. `scripts/run_weight_followup.py`, run o25: `results/o25/
+weight_followup/`, figure `b15_lobe_strength`. Step 5 model throughout
+(PC1–10, sex, GA at birth, PMA spline; SEs clustered by family).*
+
+**1. Training vs validation infants** (score → total weight):
+
+| score | all (411) | training (351) | validation (60) |
+|---|---|---|---|
+| ADHD | −0.071 (−0.113 to −0.029) | −0.062 (−0.104 to −0.021), p = 0.003 | −0.130 (−0.271 to +0.012), one-sided p = 0.036 |
+| schizophrenia | −0.086 (−0.141 to −0.030) | −0.084 (−0.141 to −0.027), p = 0.004 | −0.221 (−0.465 to +0.023), one-sided p = 0.038 |
+
+Both pass the D27 rule (β < 0, one-sided p < 0.05 in the validation
+infants). The training infants alone already show the effect. This is a
+consistency check: the validation infants were part of the D26 sample. Not
+an independent replication.
+
+**2. Where is it?** Lobe strengths are highly correlated with each other
+(mean r = 0.79).
+- Absolute (24 tests, BH): **all 12 lobes are lower for both scores**; 11
+  pass FDR. ADHD: frontal L/R, temporal L/R, occipital R, limbic R
+  (β −0.06 to −0.11). Schizophrenia: frontal R, parietal L/R, temporal R,
+  limbic L (−0.08 to −0.11).
+- **Relative to total weight (24 tests, BH): none passes** (smallest
+  q = 0.81).
+- So the effect is **global**: every lobe is lower by a similar share. No
+  lobe stands out beyond the overall lower weight. The lobes that pass in
+  the absolute test are those with the smallest standard errors, not a
+  separate regional pattern.
+- Exploratory map (all 10 D22 scores): bipolar, depression, anxiety and
+  substance use are lower in most lobes too (none tested for FDR).

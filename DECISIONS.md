@@ -850,6 +850,39 @@ CBCL and ECBQ). Open: ask ab15 whether they can be requested.
 
 ---
 
+## D27. Total connection weight: replication, where it is, and the step 3b fit
+
+*2026-12-09. Natalia, after D26. Committed before it was run.
+`scripts/run_weight_followup.py`, run o25. Behaviour (Bayley-III,
+Q-CHAT) is parked until Anchal has the data from the dHCP team.*
+
+**1. Replication within dHCP.** The D26 result used all 411 infants. Fit
+the same model (step 5 covariates) for the ADHD and schizophrenia scores
+→ total weight separately in the training infants (n ≈ 351) and the
+validation infants (n ≈ 60). The validation infants were part of the D26
+sample, so this is a consistency check, not an independent replication.
+Pass: β negative with one-sided p < 0.05 in the validation infants. Power
+there is low (about 35% for the D26 effect size), so a miss is weak
+evidence against. An external sample is still needed.
+
+**2. Where is the lower weight? (lobe strength)** Regional strength = sum
+of a region's edge weights in the o25 network; lobe strength = mean over
+the lobe's regions, logged (12 lobes × hemisphere).
+- Primary: ADHD and schizophrenia scores → each lobe's strength
+  (24 tests, BH FDR).
+- Relative: the same with log lobe strength − log total weight (24 tests,
+  BH): does any lobe differ beyond the global effect?
+- Exploratory: all 10 D22 scores × 12 lobes (absolute), as a map.
+- Narrative: global → regional. If every lobe is lower by a similar
+  amount, the effect is global; if some lobes carry it, it is regional.
+
+**3. Step 3b final fit.** It did not meet the convergence rule at 2,000
+iterations (S44). Refit with up to 20,000 iterations
+(`summarise_scale.py --n-iter`), then rerun the scale bootstrap, the report
+and steps 4–6. The earlier outputs are kept as `*_iter2000` copies.
+
+---
+
 ## Open — needs a decision or an answer
 - **How to handle the per-infant global weight scale** (S29, S32). Axis 2
   ≈ total edge weight (r = 0.89). Max normalisation of clustering creates
