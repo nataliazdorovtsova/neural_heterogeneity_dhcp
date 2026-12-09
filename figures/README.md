@@ -8,7 +8,8 @@ through `paths.FIGURES`, selected with `NH_RUN=<run>`.
 
 | folder | run | data | status |
 |---|---|---|---|
-| `w25/` | `w25` (DECISIONS D24) | Anchal's group consensus mask (1,001 edges) ∪ each infant's maximum spanning tree, weighted; communicability in 12 lobes; twin-safe cohort | **current** |
+| `o25/` | `o25` (DECISIONS D25, D26) | each infant's own 25% network (perbin25_mst), weighted; communicability in 12 lobes; w25's cohort | **current** |
+| `w25/` | `w25` (DECISIONS D24) | Anchal's group consensus mask (1,001 edges) ∪ each infant's maximum spanning tree, weighted; communicability in 12 lobes; twin-safe cohort | complete (S43); `b13b_pls_d22` = PLS with the 10 D22 scores (D25) |
 | `archive/bin10_no7/`, `archive/bin10/` | D19–D23 | binarised networks (8–12% density), communicability in 12 lobes | archived: steps 1–6 complete (mostly null) |
 | `archive/d18/` | D18 | 270 regional features, weighted, one clustering normaliser | archived |
 | `archive/v1/` | original run | 270 regional features, clustering normalised per infant (axis 1 withdrawn, D17) | archived |
@@ -17,7 +18,7 @@ through `paths.FIGURES`, selected with `NH_RUN=<run>`.
 SUPPLEMENT entries written before 2026-12-03 name the old paths
 (`figures/d18/`, `figures/bin10/`, ...): these are now under `figures/archive/`.
 
-## `w25/` figures
+## `w25/` and `o25/` figures
 
 The names follow the bin10 steps:
 
@@ -30,3 +31,6 @@ The names follow the bin10 steps:
 | `b11_prs`, `b11b_prs_factors` | 5, 5b: polygenic scores | `scripts/run_bin10_step5.py`, `run_bin10_step5b.py` |
 | `b12_outcomes` | 6: behaviour at 18 months | `scripts/run_bin10_step6.py` |
 | `b13_pls` | PLS: polygenic scores and behaviour × 12 lobes | `scripts/fig_pls.py` |
+| `b14_global_weight` | total connection weight and the genetic check (o25, D26) | `scripts/run_global_weight.py` |
+
+`o25/` has the same figures as `w25/` (names as above) plus `b14_global_weight`.

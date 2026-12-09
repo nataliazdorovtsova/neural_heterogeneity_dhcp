@@ -20,13 +20,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stack", required=True)
     ap.add_argument("--participants", required=True)
+    ap.add_argument("--out", default="network_totals.csv", help="file name under results/<run>/")
     a = ap.parse_args()
     part = pd.read_csv(a.participants)
     S = np.load(a.stack, mmap_mode="r")
     W = np.stack([np.asarray(S[:, :, i], float)[IU] for i in range(S.shape[2])])
     out = pd.DataFrame(dict(session=part.session, dhcp_id=part.dhcp_id.astype(str),
                             total_weight=W.sum(1), n_edges=(W > 0).sum(1)))
-    out.to_csv(paths.RESULTS / "network_totals.csv", index=False)
+    out.to_csv(paths.RESULTS / a.out, index=False)
     print(out.describe().round(2).to_string())
 
 

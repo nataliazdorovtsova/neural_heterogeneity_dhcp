@@ -800,6 +800,56 @@ within one population. **Steps 3–6 use the one-group model K = 1, q = 7**
 
 ---
 
+## D26. Can the genetic data detect anything? And total connection weight as one measure
+
+*2026-12-09. Natalia, after the o25 PLS null (both LV1 p ≥ 0.50) and before
+o25 steps 4–6 were seen. Defined after nulls; reported as follow-ups.
+Committed before it was run. `scripts/run_global_weight.py`, run o25.*
+
+**Why.** The polygenic scores for adult brain structure (volume, ICVF, FA)
+did not relate to the bin10 lobe values (S39). If the genetic data cannot
+detect even a brain-size score acting on brain size, the psychiatric nulls
+say little. Separately, the largest difference between infants in the
+weighted networks is their overall connection weight (d18 axis 1: r = 0.89
+with log total weight, 0.35 with head circumference; S33). Strength-
+normalised communicability ignores it by design, so it has never been
+tested against polygenic scores or behaviour.
+
+**Measure.** Total connection weight = log of the sum of all edge weights
+of the infant's own o25 network (`perbin25_mst`, FBC units;
+`results/o25/network_totals.csv`). Age is handled in each regression by the
+PMA spline. Infants: the o25 primary infants without the D20 seven.
+
+**Part 1, genetic check.**
+- Primary (one test, α = 0.05): `volume` score → head circumference at
+  scan. Covariates as step 5: PC1–10, sex, GA at birth, PMA spline; SEs
+  clustered by family.
+- Secondary: `volume`, `ICVF`, `FA` → total connection weight (BH over 3).
+- Exploratory: all 15 brain-structure scores → head circumference and →
+  total connection weight.
+
+**Part 2, total connection weight.**
+- Checks first (descriptive, as step 4): GA at birth, birth weight z, head
+  circumference, sex → total connection weight.
+- **Primary family, 20 tests, BH FDR:** the 10 D22 scores → total
+  connection weight (step 5 covariates), and total connection weight → the
+  10 behaviour scales (step 6 covariates: sex, GA at birth, PMA, age at
+  assessment).
+- Sensitivity: + log motion; + edge count; total weight of the
+  unthresholded network instead; partial Spearman for behaviour (floor).
+
+**Addendum (post hoc, after the results were seen).** Two checks added to
+`run_global_weight.py`: the 10 D22 scores → total weight with head
+circumference, or birth weight z, as an extra covariate; and each effect in
+SDs of age-adjusted total weight (β divided by the SD left after the
+covariates, 0.36 of the raw SD). Labelled post hoc wherever reported.
+
+**Not done (option 3).** Bayley-III and Q-CHAT are not in
+`/imaging/projects/external/dHCP_2026/data` (the 18-month folder holds only
+CBCL and ECBQ). Open: ask ab15 whether they can be requested.
+
+---
+
 ## Open — needs a decision or an answer
 - **How to handle the per-infant global weight scale** (S29, S32). Axis 2
   ≈ total edge weight (r = 0.89). Max normalisation of clustering creates
