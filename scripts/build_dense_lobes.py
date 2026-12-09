@@ -34,6 +34,7 @@ low7) for scripts/run_pls.py --positions positions_<tag>.csv.
 import argparse
 import json
 
+import networkx as nx
 import numpy as np
 import pandas as pd
 
@@ -65,6 +66,10 @@ def main():
     ap.add_argument("--participants", required=True)
     ap.add_argument("--tag", default="dense25")
     ap.add_argument("--binarise", action="store_true")
+    ap.add_argument("--measure", choices=("normalised", "nx_subgraph"), default="normalised",
+                    help="normalised: strength-normalised communicability, mean to other regions (D24); "
+                         "nx_subgraph: networkx subgraph centrality = diagonal of nx.communicability, "
+                         "binary, logged (D28)")
     a = ap.parse_args()
 
     coh = pd.read_csv(paths.RESULTS / "cohort" / "cohort.csv")
@@ -78,6 +83,13 @@ def main():
     assert not coh.in_primary[idx.isna()].any(), f"primary sessions missing from the stack: {missing[:10]}"
 
     n = len(coh)
+    if a.measure == "nx_subgraph":
+        # D28: edges with zero weight in every primary infant are removed (a no-op for a nodal measure)
+        prim_idx = idx[coh.in_primary.values.astype(bool) & idx.notna().values].astype(int).values
+        any_edge = np.zeros((N, N), bool)
+        for k in prim_idx:
+            any_edge |= np.asarray(S[:, :, k]) != 0
+        print(f"edges zero in every primary infant: {int((~any_edge[IU]).sum())} of {len(IU[0])}")
     comm = np.full((n, N), np.nan)
     n_edges = np.full(n, np.nan)
     isolated = np.zeros(n, int)
@@ -90,6 +102,15 @@ def main():
         n_edges[i] = (W[IU] > 0).sum()
         isolated[i] = int((W.sum(1) == 0).sum())
         total_w[i] = W[IU].sum()
+        if a.measure == "nx_subgraph":
+            W = np.where(any_edge, W, 0.0)
+            G = nx.from_numpy_array(W)
+            sc = nx.subgraph_centrality(G)          # binarises internally (A[A != 0] = 1)
+            comm[i] = np.log([sc[k] for k in range(N)])
+            if i < 5:
+                cm = nx.communicability(G)
+                assert np.allclose([cm[k][k] for k in range(N)], [sc[k] for k in range(N)], rtol=1e-8)
+            continue
         A = (W > 0).astype(float) if a.binarise else W
         comm[i] = communicability(A)
         if i == 0:
@@ -115,7 +136,8 @@ def main():
     out = paths.PROJECT / "results" / "features"
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / f"{a.tag}_comm_lobe.npz", X=X, features=GROUP_NAMES, node=comm,
-                        measure=("binary" if a.binarise else "weighted") + " communicability (degree/strength-normalised)", dhcp_id=coh.dhcp_id.values,
+                        measure=("log networkx subgraph centrality (binary, D28)" if a.measure == "nx_subgraph" else
+                                 ("binary" if a.binarise else "weighted") + " communicability (degree/strength-normalised)"), dhcp_id=coh.dhcp_id.values,
                         session=coh.session.values, stack=str(a.stack))
     pos = pd.DataFrame(dict(dhcp_id=coh.dhcp_id.astype(str), split=coh.split, scan_age=t))
     for d, g in enumerate(GROUP_NAMES):
@@ -128,7 +150,7 @@ def main():
     tr = fit_rows
     sd_bins = pd.DataFrame(Zs[tr]).groupby(pd.cut(t[tr], PMA_BINS, right=False), observed=False).std()
     summ = dict(
-        stack=str(a.stack), binarise=a.binarise, n_sessions=int(p.sum()),
+        stack=str(a.stack), binarise=a.binarise, measure=a.measure, n_sessions=int(p.sum()),
         edges=dict(min=int(np.nanmin(n_edges[p])), max=int(np.nanmax(n_edges[p])),
                    median=float(np.nanmedian(n_edges[p]))),
         density_median=float(np.nanmedian(n_edges[p]) / len(IU[0])),

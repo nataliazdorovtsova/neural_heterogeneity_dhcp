@@ -883,6 +883,51 @@ and steps 4–6. The earlier outputs are kept as `*_iter2000` copies.
 
 ---
 
+## D28. Main analysis: networkx communicability (Anchal's measure) and Anchal's covariates
+
+*2026-12-09. Natalia, after reading Anchal's methods. Replaces the
+strength-normalised communicability of D24/D25 as the main brain measure.
+Committed before it was run. Run `nx25`.*
+
+**What Anchal does** (read from her scripts in `/imaging/astle/ab15/Project 1/
+scripts/`, read only; no data taken from there):
+- Nodal measure: `nx.subgraph_centrality(G)` (networkx 3.4.2), the
+  diagonal of `nx.communicability(G)`: each region's communicability with
+  itself, on the **binary** graph (networkx sets every edge to 1) with no
+  normalisation.
+- PLS: edges with zero weight in every infant are dropped. Covariates
+  are regressed out of both blocks: polygenic scores × brain = sex, scan
+  age, GA at birth, PC1–10; brain × behaviour = questionnaire age, sex,
+  scan age, GA at birth.
+
+**Decision (Natalia).**
+- **Network:** each infant's own 25% network (`perbin25_mst`, as o25).
+  Edges that are zero in every primary infant are removed (1,260 of 4,005;
+  for a nodal measure this changes nothing, since such an edge is already 0).
+- **Measure:** networkx communicability per region = `nx.subgraph_centrality`
+  (checked against the diagonal of `nx.communicability` on 5 sessions),
+  log-transformed (the values span several orders of magnitude), averaged
+  into the 12 lobes, age-adjusted as in D24 (age model chosen on held-out
+  folds).
+- **PLS covariates:**
+  - polygenic scores (and the lobe block in that PLS): sex, PMA at scan
+    (spline), ancestry PC1–10, GA at birth (as Anchal);
+  - behaviour (and the lobe block in that PLS): sex, **questionnaire age**
+    (age at CBCL, age at ECBQ), GA at birth (as Anchal). PMA at scan is no
+    longer a behaviour covariate (Natalia); the lobe values are already
+    age-adjusted.
+- **Behaviour:** the 7 CBCL syndrome t-scores and the 3 ECBQ broad scales
+  (surgency, negative affect, effortful control); no item-level data
+  (checked: the data files hold only these scores).
+- **Polygenic scores:** the 10 D22 scores (D25); 12, 27 and 48 as
+  sensitivity. Rest as D24 (10,000 permutations and bootstraps, family
+  blocks, BH over the two LV1 p-values, total-weight sensitivity).
+- Not changed: Anchal's PLS uses ~2,600 single edges as the brain block;
+  we keep the 12 lobes (Duncan, D24). Edge-level PLS would need a separate
+  decision.
+
+---
+
 ## Open — needs a decision or an answer
 - **How to handle the per-infant global weight scale** (S29, S32). Axis 2
   ≈ total edge weight (r = 0.89). Max normalisation of clustering creates

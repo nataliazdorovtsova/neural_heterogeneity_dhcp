@@ -25,8 +25,10 @@ RUNS = {"v1": "perbin25_mst",          # Onnela clustering, per-infant max norma
         "bin10_no7": "bin10_comm_avg_lobe",   # D19 check: without the 7 orbitofrontal-low infants
         "w25": "w25_comm_lobe",               # D24: weighted communicability, Anchal's fixed-density
                                               # rebuild, 12 lobes; own family-grouped cohort
-        "o25": "o25_comm_lobe"}               # D25: as w25 on each infant's own 25% network
+        "o25": "o25_comm_lobe",               # D25: as w25 on each infant's own 25% network
                                               # (perbin25_mst, no shared mask); w25's cohort
+        "nx25": "nx25_comm_lobe"}             # D28: networkx subgraph centrality (binary) on the o25
+                                              # networks; Anchal's PLS covariates
 RUN = os.environ.get("NH_RUN", "v1")
 if RUN not in RUNS:
     raise ValueError(f"NH_RUN={RUN!r}: expected one of {sorted(RUNS)}")

@@ -26,7 +26,7 @@ PLS 1, polygenic scores (n = 411, EUR ancestry, D9):
   Both blocks are residualised on PC1-10, sex, GA at birth, rcs(PMA at scan).
 PLS 2, behaviour: the 7 CBCL syndrome t-scores + 3 ECBQ scales, infants with
   all 10. Both blocks residualised on sex, GA at birth, rcs(PMA at scan), age
-  at CBCL and at ECBQ. behaviour_rank: the same with each behaviour scale
+  at CBCL and at ECBQ; with --beh-age questionnaire (D28) without PMA at scan. behaviour_rank: the same with each behaviour scale
   rank-transformed first (CBCL floor at 50).
 
 *_totals (when results/<run>/network_totals.csv exists): the primary
@@ -74,8 +74,13 @@ def prs_covariates(d):
 
 
 def behaviour_covariates(d):
+    if BEH_QUESTIONNAIRE_AGE_ONLY:      # D28: sex, questionnaire age, GA at birth (no PMA at scan)
+        return np.column_stack([np.ones(len(d)), d.male, d.ga_birth, d.age_cbcl_clean, d.age_ecbq_clean])
     return np.column_stack([np.ones(len(d)), d.male, d.ga_birth, rcs(d.scan_age.values), d.age_cbcl_clean,
                             d.age_ecbq_clean])
+
+
+BEH_QUESTIONNAIRE_AGE_ONLY = False
 
 
 def with_totals(covfun):
@@ -165,8 +170,11 @@ def main():
     ap.add_argument("--prs-primary", choices=("condition12", "d22"), default="condition12",
                     help="primary polygenic block: 12 scores, one per condition (D24), or the 10 D22 scores (D25)")
     ap.add_argument("--out", help="output folder name under results/<run>/ (default: from --positions)")
+    ap.add_argument("--beh-age", choices=("scan_and_questionnaire", "questionnaire"), default="scan_and_questionnaire",
+                    help="age covariates of the behaviour PLS: + PMA spline (D24) or questionnaire age only (D28)")
     a = ap.parse_args()
-    global OUT, PRIMARY_PLS
+    global OUT, PRIMARY_PLS, BEH_QUESTIONNAIRE_AGE_ONLY
+    BEH_QUESTIONNAIRE_AGE_ONLY = a.beh_age == "questionnaire"
     if a.out:
         OUT = paths.RESULTS / a.out
     elif a.positions != "positions_scaled.csv":
@@ -201,7 +209,7 @@ def main():
                            a.n_perm, a.n_boot))
 
     summ = dict(run=paths.RUN, positions=a.positions, n_perm=a.n_perm, n_boot=a.n_boot,
-                prs_primary=a.prs_primary, primary_analyses=list(PRIMARY_PLS), psych_scores=psych, analyses=out, primary=primary_family(out))
+                prs_primary=a.prs_primary, beh_age=a.beh_age, primary_analyses=list(PRIMARY_PLS), psych_scores=psych, analyses=out, primary=primary_family(out))
     (OUT / "pls_summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps(summ, indent=1, default=float))
 
