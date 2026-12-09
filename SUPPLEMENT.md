@@ -2239,3 +2239,86 @@ but is not significant in the full sample.
 communicability, as bin10 did. Apart from sex on axis 3, these axes and the
 lobe values do not covary with infant characteristics, polygenic scores or
 18-month behaviour beyond chance.
+
+---
+
+## S44 Run o25 (each infant's own 25% network) and total connection weight (D25, D26)
+
+*2026-12-04 to 09. Run `o25`: `results/o25/`, `figures/o25/`. Network:
+`perbin25_mst` (each infant's top 25% of edges per distance bin + own
+maximum spanning tree, weighted; the stack of runs v1 and d18). Method as
+w25 (S43); w25's cohort; the D20 seven excluded. PLS polygenic block: the
+10 D22 scores (D25).*
+
+**Features.** 670 sessions; 711–1,007 edges (r = −0.68 with PMA); total
+weight r = 0.90 with PMA; no isolated nodes. Age model M1 (M2 +7.3, SE 16.4;
+M0 −135). Age-adjusted lobe values vs PMA |r| ≤ 0.05; vs total weight after
+PMA ≤ 0.22 (occipital L). The D20 seven: frontal z −8.8 / −9.2.
+
+**PLS (10,000 permutations and bootstraps; `pls_o25/`).** Null.
+- 10 D22 scores × lobes: LV1 p = 0.66 (q = 0.66), validation r = −0.05.
+- Behaviour × lobes: LV1 p = 0.50, validation r = −0.07.
+- Sensitivity (12 scores, 27, 48, + totals, ranks): smallest LV1 p = 0.38.
+- The same 10-score PLS on w25 (`results/w25/pls_w25_d22/`, exploratory):
+  LV1 p = 0.29; behaviour p = 0.10 (as S43). Fewer scores did not change
+  the result.
+
+**Step 2.** K = 2, q = 7 selected (K1q7 −224, SE 40; the q grid ends at the
+identifiable maximum). Small group: 91 of 561 (16%), mean responsibility
+0.94, younger (PMA 35.7 vs 40.7), born earlier (GA 33.3 vs 39.6), more
+motion (1.86 vs 1.50); lower frontal, higher temporal. Not a subtype: the
+preterm, high-motion end of a continuum. Steps 3–6 use K = 1, q = 7
+(Natalia, D25 addendum).
+
+**Step 3.** Shares 21.3 / 17.2 / 14.7%; axes 1–3 p_fwe = 0.001, axis 4
+p = 1.0. Split-half medians 0.82 / 0.70 / 0.88 (chance 95th 0.61 / 0.63 /
+0.63): better than w25 and bin10. Axes (C at 40 weeks): 1 frontal,
+occipital vs temporal, parietal; 2 temporal, frontal vs parietal, limbic;
+3 limbic vs parietal.
+
+**Step 3b.** L1_q7 (quadratic) selected. Spread at 30 weeks = 1.64 × the
+40-week spread (95% CI 1.51–1.77). **Caveat:** the final fit did not meet the
+convergence rule (relative change < 10⁻⁶ at iteration 2,000); w25 and bin10
+did. Steps 4–6 use its positions; PLS and D26 do not.
+
+**Step 4 (positive control).** GA at birth → axis 1, β = +0.13, Bonferroni
+p = 0.048, and → occipital R (q = 0.039): the control is back, but weak
+(bin10: axis 2, p = 0.003, 3 lobes). Male → axis 3 (+0.28, p_bonf = 0.005);
+head circumference → axis 3 (+0.27, p_bonf = 0.034). Lobes passing FDR:
+5 of 72.
+
+**Steps 5, 5b, 6.** Null. Step 5: no primary test passes (smallest q = 0.19,
+OCD → axis 3); positive controls null. Step 5b: smallest q = 0.59. Step 6:
+smallest q = 0.28; lobes 8 of 120 at p < 0.05 (6 expected).
+
+**D26, part 1: the genetic data can detect a brain-size effect**
+(`results/o25/global_weight/`, figure `b14_global_weight`).
+- Primary: `volume` score → head circumference at scan, β = +0.08 (95% CI
+  0.03 to 0.13), p = 0.001, n = 392.
+- Secondary: `volume` → total connection weight, β = +0.07, q = 0.0002;
+  ICVF q = 0.52; FA q = 0.38.
+- Exploratory: 14 of 30 brain-score tests at p < 0.05, mostly size and
+  surface-area scores (SA, cortical expansion, folding index, subcortical
+  volume).
+
+**D26, part 2: total connection weight.**
+- Checks: higher with head circumference (+0.29), male (+0.18), GA at birth
+  (+0.11), birth weight z (+0.10) and motion (+0.07); all p < 10⁻⁴.
+- **Primary family (20 tests, BH): 2 pass.** ADHD score → lower total weight,
+  β = −0.071 (−0.113 to −0.029), q = 0.021; schizophrenia score → lower,
+  β = −0.086 (−0.141 to −0.030), q = 0.028. Next: substance use q = 0.064,
+  bipolar q = 0.067 (both lower). Behaviour: none (smallest q = 0.66).
+- β is per SD of raw total weight, which is mostly age. Per SD of
+  age-adjusted total weight (residual SD = 0.36 of raw; post hoc): ADHD
+  −0.20, schizophrenia −0.24, bipolar −0.15, substance use −0.14.
+- Robust: + motion, + edge count and the unthresholded network all keep
+  ADHD (p ≤ 0.0007) and schizophrenia (p ≤ 0.008). Post hoc: + head
+  circumference (ADHD p = 0.0007, schizophrenia p = 0.017) and + birth
+  weight z (0.002, 0.004).
+- Interpretation open: total weight (FBC) is partly biological (head size,
+  birth weight) and partly acquisition (motion). The effect is not
+  explained by head size, birth weight or motion. Not yet replicated.
+
+**Bayley-III / Q-CHAT:** not in `dHCP_2026/data` (D26).
+
+Compute: ≈ 75 core-hours (o25), < 1 for D26.
