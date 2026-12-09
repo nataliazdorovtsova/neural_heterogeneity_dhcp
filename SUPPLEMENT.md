@@ -2356,3 +2356,36 @@ an independent replication.
   absolute test is not itself evidence of a regional pattern.
 - Exploratory map (all 10 D22 scores): bipolar, depression, anxiety and
   substance use are lower in most lobes too (none tested for FDR).
+
+---
+
+## S46 Run nx25: networkx communicability and Anchal's covariates (D28)
+
+*2026-12-09. `build_dense_lobes.py --measure nx_subgraph` (job 4862325),
+`run_pls.py --prs-primary d22 --beh-age questionnaire` (4862326). Results:
+`results/nx25/pls_nx25/`; figure `figures/nx25/b13_pls`.*
+
+**Features.** `nx.subgraph_centrality` on each infant's own 25% network
+(binary; equals the diagonal of `nx.communicability`, checked on 5
+sessions), logged, 12 lobes. 1,260 of 4,005 edges are zero in every
+primary infant (removed; no effect on a nodal measure). Raw lobe values
+fall with PMA (r −0.52 to −0.61), following the edge count (r = −0.68 with
+PMA). Age model M1 (M2 −2.1, SE 3.3; M0 −30.9, SE 26.1). Age-adjusted
+values vs PMA |r| ≤ 0.03; vs total weight after PMA −0.16 to −0.23 (below
+the 0.3 rule; the totals sensitivity runs because edge count varies with
+PMA). The D20 seven are not outliers here (min z −1.5).
+
+**PLS (10,000 permutations and bootstraps).** Not significant.
+- 10 D22 scores × lobes: LV1 p = 0.13 (q = 0.16), validation r = −0.08.
+  **LV1 is a global level:** all 12 lobes have structure correlations
+  0.94–0.97. Scores with the largest loadings: schizophrenia (0.66,
+  BSR 2.9), anxiety (0.66, 2.7), depression (0.68), bipolar (0.58), OCD
+  (0.42).
+- Behaviour × lobes (sex, questionnaire age, GA at birth): LV1 p = 0.16
+  (q = 0.16); LV2 p = 0.042 but not tested (gatekeeping: LV1 did not pass).
+- Sensitivity: 12 scores p = 0.15; 27 p = 0.21; 48 p = 0.085; + totals
+  p = 0.58; behaviour ranks p = 0.11; behaviour + totals p = 0.18
+  (validation r = 0.27, p = 0.008).
+- With total weight and edge count as covariates the polygenic LV1 drops
+  to p = 0.58: what signal there is overlaps with the global network size
+  (S44, S45).

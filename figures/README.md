@@ -8,7 +8,8 @@ through `paths.FIGURES`, selected with `NH_RUN=<run>`.
 
 | folder | run | data | status |
 |---|---|---|---|
-| `o25/` | `o25` (DECISIONS D25, D26) | each infant's own 25% network (perbin25_mst), weighted; communicability in 12 lobes; w25's cohort | **current** |
+| `nx25/` | `nx25` (DECISIONS D28) | o25 networks, networkx subgraph centrality (binary, logged) in 12 lobes; Anchal's PLS covariates | **current**: PLS only (`b13_pls`) |
+| `o25/` | `o25` (DECISIONS D25, D26) | each infant's own 25% network (perbin25_mst), weighted; communicability in 12 lobes; w25's cohort | complete (S44, S45) |
 | `w25/` | `w25` (DECISIONS D24) | Anchal's group consensus mask (1,001 edges) ∪ each infant's maximum spanning tree, weighted; communicability in 12 lobes; twin-safe cohort | complete (S43); `b13b_pls_d22` = PLS with the 10 D22 scores (D25) |
 | `archive/bin10_no7/`, `archive/bin10/` | D19–D23 | binarised networks (8–12% density), communicability in 12 lobes | archived: steps 1–6 complete (mostly null) |
 | `archive/d18/` | D18 | 270 regional features, weighted, one clustering normaliser | archived |
