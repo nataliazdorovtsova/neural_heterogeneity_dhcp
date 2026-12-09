@@ -2251,8 +2251,8 @@ w25 (S43); w25's cohort; the D20 seven excluded. PLS polygenic block: the
 10 D22 scores (D25).*
 
 **Features.** 670 sessions; 711–1,007 edges (r = −0.68 with PMA); total
-weight r = 0.90 with PMA; no isolated nodes. Age model M1 (M2 +7.3, SE 16.4;
-M0 −135). Age-adjusted lobe values vs PMA |r| ≤ 0.05; vs total weight after
+weight r = 0.90 with PMA; no isolated nodes. Age model M1 (7.3 below M2, SE 16.4, within
+one SE; M0 −142.7, SE 40.3). Age-adjusted lobe values vs PMA |r| ≤ 0.05; vs total weight after
 PMA ≤ 0.22 (occipital L). The D20 seven: frontal z −8.8 / −9.2.
 
 **PLS (10,000 permutations and bootstraps; `pls_o25/`).** Null.
