@@ -2352,8 +2352,7 @@ an independent replication.
 - **Relative to total weight (24 tests, BH): none passes** (smallest
   q = 0.81).
 - So the effect is **global**: every lobe is lower by a similar share. No
-  lobe stands out beyond the overall lower weight. The lobes that pass in
-  the absolute test are those with the smallest standard errors, not a
-  separate regional pattern.
+  lobe stands out beyond the overall lower weight; which lobes pass the
+  absolute test is not itself evidence of a regional pattern.
 - Exploratory map (all 10 D22 scores): bipolar, depression, anxiety and
   substance use are lower in most lobes too (none tested for FDR).
