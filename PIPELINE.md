@@ -55,8 +55,13 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
 
 1. **The "25%" networks are not fixed-density.** Edge count 711–1,007
    (median density 0.22), and it *falls* with PMA (r = −0.68). The primary
-   measure is binary, so edge count feeds straight into it. Ask Anchal why
-   the count varies and falls with age.
+   measure is binary, so edge count feeds straight into it. **Cause
+   (2026-12-29, from Anchal's `session_connectivity_stats.csv`):** each
+   infant keeps 25.6% (0.252–0.258) of *their own nonzero* edges, not 25% of
+   all possible edges; kept edges vs nonzero edges r = 1.00. Younger infants
+   have more nonzero edges (2,783–3,970; r = −0.69 with PMA), so they keep
+   more. Asked Anchal whether this is intended and whether a fixed-count
+   version (same number of edges per bin for every infant) exists.
 2. **Weighted vs binary.** D24 chose weighted edges (Duncan); D28 made the
    primary measure binary (networkx binarises). The weights now enter only
    through total connection weight, which is the one positive result.
