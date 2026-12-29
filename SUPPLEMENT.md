@@ -2279,7 +2279,9 @@ occipital vs temporal, parietal; 2 temporal, frontal vs parietal, limbic;
 **Step 3b.** L1_q7 (quadratic) selected. Spread at 30 weeks = 1.64 × the
 40-week spread (95% CI 1.51–1.77). **Caveat:** the final fit did not meet the
 convergence rule (relative change < 10⁻⁶ at iteration 2,000); w25 and bin10
-did. Steps 4–6 use its positions; PLS and D26 do not.
+did. Steps 4–6 use its positions; PLS and D26 do not. **Resolved by the
+20,000-iteration refit (S45 part 3): it converges, and steps 4–6 do not
+change.** The numbers below are from the first fit.
 
 **Step 4 (positive control).** GA at birth → axis 1, β = +0.13, Bonferroni
 p = 0.048, and → occipital R (q = 0.039): the control is back, but weak
@@ -2356,6 +2358,23 @@ an independent replication.
   absolute test is not itself evidence of a regional pattern.
 - Exploratory map (all 10 D22 scores): bipolar, depression, anxiety and
   substance use are lower in most lobes too (none tested for FDR).
+
+**3. Step 3b refit (20,000 iterations).** The final fit now converges
+(relative change 4.6 × 10⁻¹⁰ at iteration 20,000). Same model (L1_q7).
+First-fit results are kept in `results/o25/*_iter2000/` and
+`figures/o25/iter2000/`; `figures/o25/` now holds the refit figures.
+
+| | first fit (2,000, not converged) | refit (20,000, converged) |
+|---|---|---|
+| spread at 30 weeks (× 40-week spread) | 1.64 (1.51–1.77) | 1.64 (1.49–1.76) |
+| GA at birth → axis 1 | +0.13, p_bonf = 0.048 | +0.13, p_bonf = 0.031 |
+| male → axis 3 | +0.28, p_bonf = 0.005 | +0.28, p_bonf = 0.005 |
+| head circumference → axis 3 | +0.27, p_bonf = 0.034 | +0.26, p_bonf = 0.042 |
+| step 5 (PRS), smallest q | 0.19 | 0.35 |
+| step 6 (outcomes), smallest q | 0.28 | 0.26 |
+
+The same three step 4 tests pass; steps 5, 5b and 6 stay null. The
+convergence caveat in S44 did not affect any conclusion.
 
 ---
 
