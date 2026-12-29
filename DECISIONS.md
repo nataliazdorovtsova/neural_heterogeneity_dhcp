@@ -939,10 +939,14 @@ was seen.*
 the primary brain measure for every step, as in the lab's other papers.
 Run `nx25` gets the full pipeline that o25 had:
 - **Step 2:** K = 1, 2 × q = 0–7, as o25 (cross-validation, one-SE rule).
-  Steps 3–6 use the one-group model K = 1 at the selected q, whatever K
-  is selected (the D25 addendum rule; the small group in w25 and o25 was
-  the preterm, high-motion end of a continuum). The small group is
-  described if K = 2 is selected.
+  ~~Steps 3–6 use the one-group model K = 1 at the selected q, whatever K
+  is selected.~~ **Revised the same day (Natalia, before step 2 was seen):
+  steps 3–6 use the model that step 2 selects (K and q, held-out fit and
+  the one-SE rule).** The project is exploratory; when the selection
+  prefers a different model, we follow it and adapt steps 3–6. Applies from
+  nx25 on; the earlier runs keep their recorded choices. Outcome: nx25
+  step 2 selected K = 1, q = 7 (q = 7 is the largest identifiable q for 12
+  features), so steps 3–6 run as planned.
 - **Step 3:** 1,000 permutations, 1,000 bootstraps, 10 split-halves.
 - **Step 3b:** the 39 spread specifications; the final fit uses 20,000
   iterations from the start (D27: 2,000 did not converge on o25).

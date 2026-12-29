@@ -10,8 +10,8 @@
 #   split   10 split-halves at the selected q
 #   report  scripts/summarise_bin10_step3.py (summary, positions, figures b6-b9)
 # Concurrency keeps both runs together within the 128-CPU normal cap.
-# Always the one-group model K = 1 at the selected q (o25 selected K = 2, q = 7:
-# its small group is the preterm/motion end of a continuum, S44).
+# The one-group model K = 1 at the selected q (o25 selected K = 2, q = 7 and used K = 1:
+# its small group is the preterm/motion end of a continuum, S44). From D29 on, the selected K.
 set -euo pipefail
 PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SUBMIT="${PROJECT}/scripts/slurm/submit.sh"
