@@ -34,6 +34,10 @@ import figstyle as fs
 from scripts.run_bin10_step4 import fit_one, bh
 from scripts.run_bin10_step5 import load as load_prs, fit as fit_prs, PRIMARY as D22, BRAIN, NAMES
 from scripts.run_bin10_step6 import load as load_behaviour, fit as fit_beh, CBCL, ECBQ, LABEL as BEH_LABEL
+import scripts.run_bin10_step6 as _step6
+# Total weight is not age-adjusted (r = 0.90 with PMA), so the behaviour tests keep PMA at scan
+# as the brain-side age adjustment (D26 as run; D30 dropped PMA only for age-adjusted positions).
+_step6.WITH_SCAN_AGE = True
 
 OUT = paths.RESULTS / "global_weight"
 W = "log_total_weight"

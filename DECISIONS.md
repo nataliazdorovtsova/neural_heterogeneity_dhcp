@@ -957,6 +957,25 @@ Run `nx25` gets the full pipeline that o25 had:
   Total connection weight (D26, D27) does not depend on the nodal measure
   and is unchanged.
 
+
+---
+
+## D30. One set of behaviour covariates for every step; PIPELINE.md
+
+*2026-12-29. Natalia, after a consistency audit. Before any nx25 step 6
+result.*
+
+- **Behaviour side, everywhere:** sex, GA at birth, questionnaire age (as
+  the behaviour PLS, D28). Step 6 drops PMA at scan, because the positions
+  are already age-adjusted (`run_bin10_step6.py`; `--with-scan-age`
+  reproduces bin10, w25 and o25).
+- **Brain side, everywhere:** adjusted for PMA at scan. Total connection
+  weight is not age-adjusted, so its behaviour tests (D26) keep PMA
+  (`run_global_weight.py` sets it explicitly; results unchanged).
+- **PIPELINE.md:** one table of the current choices per step, with the
+  decision and the code behind each. Every run is checked against it; a
+  method change is applied to every row that shares the element.
+
 ---
 
 ## Open — needs a decision or an answer

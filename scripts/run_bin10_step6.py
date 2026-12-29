@@ -9,7 +9,12 @@ or ECBQ (n = 516). Outcomes: the 7 CBCL syndrome t-scores in cbcl_clean.csv
 
 Model, one outcome x one position at a time:
 
-    outcome (z) ~ position (z) + male + GA at birth + PMA at scan + age at assessment
+    outcome (z) ~ position (z) + male + GA at birth + age at assessment
+
+The behaviour covariates are those of the behaviour PLS (D28, D30): sex,
+questionnaire age, GA at birth. No PMA at scan: the positions are already
+age-adjusted. Runs before D30 (bin10, bin10_no7, w25, o25) also had PMA at
+scan as a linear covariate; `--with-scan-age` reproduces them.
 
 OLS, SEs clustered by family. Primary: 10 outcomes x axes 1-3 = 30 tests,
 BH FDR. Secondary: 10 outcomes x 12 lobes, BH. CBCL t-scores are floored at
@@ -59,13 +64,17 @@ def load(positions="positions_scaled.csv"):
     return d
 
 
+WITH_SCAN_AGE = False   # D30: False; True reproduces the runs before D30
+
+
 def fit(d, y_col, x_col, extra=()):
     age = "age_assess_" + y_col
-    cols = [y_col, x_col, "male", "ga_birth", "scan_age", age, "family", *extra]
+    scan = ["scan_age"] if WITH_SCAN_AGE else []
+    cols = [y_col, x_col, "male", "ga_birth", *scan, age, "family", *extra]
     d = d[cols].dropna()
     z = lambda v: (v - v.mean()) / v.std(ddof=1)
     y, x = z(d[y_col].values), z(d[x_col].values)
-    C = np.column_stack([np.ones(len(d)), d.male, d.ga_birth, d.scan_age, d[age], *[d[e] for e in extra]])
+    C = np.column_stack([np.ones(len(d)), d.male, d.ga_birth, *[d[s] for s in scan], d[age], *[d[e] for e in extra]])
     b, se, df = ols_cluster(y, np.column_stack([C[:, :1], x, C[:, 1:]]), d.family.values)
     tq = stats.t.ppf(0.975, df)
     # partial Spearman: ranks of y and x, residualised on the covariates
@@ -156,7 +165,7 @@ def main():
     n_c = int(d[CBCL[0]].notna().sum())
     n_e = int(d[ECBQ[0]].notna().sum())
     cols = ["outcome", "position", "n", "beta", "lo", "hi", "p", "q", "rho", "p_rank", "q_rank"]
-    summ = dict(n_cbcl=n_c, n_ecbq=n_e, floor_share={c: float((d[c].dropna() == 50).mean()) for c in CBCL},
+    summ = dict(with_scan_age=WITH_SCAN_AGE, n_cbcl=n_c, n_ecbq=n_e, floor_share={c: float((d[c].dropna() == 50).mean()) for c in CBCL},
                 axes=ax_[cols].round(4).to_dict("records"),
                 axes_passing=ax_[(ax_.q < 0.05) | (ax_.q_rank < 0.05)][cols].round(4).to_dict("records"),
                 n_axes_p05=int((ax_.p < 0.05).sum()), n_axes_prank05=int((ax_.p_rank < 0.05).sum()),
@@ -175,4 +184,9 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--with-scan-age", action="store_true",
+                    help="add PMA at scan as a covariate (the runs before D30)")
+    WITH_SCAN_AGE = ap.parse_args().with_scan_age
     main()
