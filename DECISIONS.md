@@ -926,6 +926,33 @@ scripts/`, read only; no data taken from there):
   we keep the 12 lobes (Duncan, D24). Edge-level PLS would need a separate
   decision.
 
+
+---
+
+## D29. networkx communicability is primary for the whole pipeline (steps 2–6 on nx25)
+
+*2026-12-29. Natalia, after reading a draft methods section in which the
+networkx measure was "secondary". Committed before any nx25 step 2–6 result
+was seen.*
+
+**Decision.** networkx communicability (`nx.subgraph_centrality`, D28) is
+the primary brain measure for every step, as in the lab's other papers.
+Run `nx25` gets the full pipeline that o25 had:
+- **Step 2:** K = 1, 2 × q = 0–7, as o25 (cross-validation, one-SE rule).
+  Steps 3–6 use the one-group model K = 1 at the selected q, whatever K
+  is selected (the D25 addendum rule; the small group in w25 and o25 was
+  the preterm, high-motion end of a continuum). The small group is
+  described if K = 2 is selected.
+- **Step 3:** 1,000 permutations, 1,000 bootstraps, 10 split-halves.
+- **Step 3b:** the 39 spread specifications; the final fit uses 20,000
+  iterations from the start (D27: 2,000 did not converge on o25).
+- **Steps 4, 5, 5b, 6:** the same pre-specified tests and covariates as o25
+  (D19–D23), on the nx25 positions. Only the brain measure changes.
+- Validation infants are not scored (as o25).
+- The strength-normalised o25 results become the secondary analysis.
+  Total connection weight (D26, D27) does not depend on the nodal measure
+  and is unchanged.
+
 ---
 
 ## Open — needs a decision or an answer

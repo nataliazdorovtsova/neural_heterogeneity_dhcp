@@ -38,8 +38,9 @@ if (( ! FROM_SELECT )); then
 else
   CV=done
 fi
+# NH_SCALE_NITER: iterations of the final fit (D27: 20000; default 2000 as before)
 SEL=$(jid --name ${RUN}_scalesel --tasks 1 --cpus 4 --mem 8G "${AFTER[@]}" \
-  --cmd "$R python scripts/summarise_scale.py --stage select")
+  --cmd "$R python scripts/summarise_scale.py --stage select --n-iter ${NH_SCALE_NITER:-2000}")
 BOOT=$(jid --name ${RUN}_scaleboot --tasks 10 --cpus 4 --mem 8G --concurrent 10 --after "$SEL" \
   --cmd "$R python scripts/bootstrap_scale.py --chunk \$SLURM_ARRAY_TASK_ID --n 50")
 REP=$(jid --name ${RUN}_scalerep --tasks 1 --cpus 4 --mem 16G --after "$BOOT" \
