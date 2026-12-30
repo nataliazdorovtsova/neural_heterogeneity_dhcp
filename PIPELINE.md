@@ -80,6 +80,12 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
 6. The validation infants have been looked at more than once; D27's
    "replication" is a consistency check within the same sample.
 7. GWAS sources behind the polygenic scores are not yet confirmed (yh03).
+8. **Convergence is checked for every fit before its result is used.** nx25
+   step 2: all K = 1 fits converged, but every K = 2 fit with q ≥ 1 failed
+   the rule (relative change < 10⁻⁶) in at least one fold at 1,000 sweeps.
+   The selection (K1q7 over K2q6 by 15.8) compared converged with
+   unconverged fits. In the next run, step 2 gets more sweeps and the
+   selection is accepted only when the compared fits converged.
 9. **Which communicability is "the lab's" is not settled (2026-12-30).** The
    primary measure (D28) is `nx.subgraph_centrality` = the *diagonal* of
    `nx.communicability` (a region's walks back to itself), on the binary
@@ -91,9 +97,3 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
    **weighted, strength-normalised** `exp(S^-1/2 W S^-1/2)`, which is our
    original measure (o25). To confirm with Anchal / the published methods
    before the next run.
-8. **Convergence is checked for every fit before its result is used.** nx25
-   step 2: all K = 1 fits converged, but every K = 2 fit with q ≥ 1 failed
-   the rule (relative change < 10⁻⁶) in at least one fold at 1,000 sweeps.
-   The selection (K1q7 over K2q6 by 15.8) compared converged with
-   unconverged fits. In the next run, step 2 gets more sweeps and the
-   selection is accepted only when the compared fits converged.
