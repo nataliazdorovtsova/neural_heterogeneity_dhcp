@@ -113,3 +113,9 @@ as a git bundle outside the repository
 (`neural_heterogeneity_dhcp_backups/pre_public_rewrite_2026-10-22.bundle`).
 
 Participant-level files (`results/`, `data/`) have never been committed.
+
+**Added 2026-12-30 (fixed-count rebuild, PIPELINE.md open point 1):**
+`data/atlases/shi2011_aal90.mat`, copied from `/imaging/astle/am11/atlases/shi2011/aal90.mat`
+(dated 2022-10-31). The neonatal AAL90 centroids (`coor_neonate`) that Anchal's
+per-bin thresholding uses for its distance bins (`build_perbin_mst_stack.py`).
+sha256 `b159963cc161b6fc35f27ec00c3658d72cff536c7677fff355ed1a9947f0a8b8`, identical to source.
