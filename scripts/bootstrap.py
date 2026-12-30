@@ -35,7 +35,7 @@ import numpy as np
 import paths
 from model import mfa, splines
 from scripts.run_spec import load, age_for, CLOCK
-from scripts.fit_final import fit_best, principal
+from scripts.fit_final import fit_best, N_ITER_DEFAULT, principal
 
 OUT = paths.RESULTS / "significance" / "bootstrap"
 SEED = 83_000
@@ -62,7 +62,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--chunk", type=int, required=True)
     ap.add_argument("--n-boot", type=int, default=10)
-    ap.add_argument("--n-iter", type=int, default=1000)
+    ap.add_argument("--n-iter", type=int, default=N_ITER_DEFAULT)
     ap.add_argument("--q", type=int, default=None)
     ap.add_argument("--n-random", type=int, default=2)
     ap.add_argument("--out", default="bootstrap", help="subdirectory of results/significance")

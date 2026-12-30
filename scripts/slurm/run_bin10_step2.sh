@@ -25,16 +25,17 @@ jid() {
 }
 
 # NH_PIPE_AFTER=<jobid>: the cv array waits for that job (e.g. the feature build)
-# NH_CV_NITER: sweeps per cross-validation fit (default 1000; D32: 5000)
+# NH_CV_NITER: sweeps per cross-validation fit and per final fit (default 1000; D32: 5000);
+#   compare_models.py reads it too, to pick the records with that budget
 for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
-  R="export NH_RUN=${RUN};"
+  R="export NH_RUN=${RUN}; export NH_CV_NITER=${NH_CV_NITER:-1000};"
   CV=$(jid --name ${RUN}_cv --tasks 16 --cpus 4 --mem 8G --concurrent 16 ${NH_PIPE_AFTER:+--after $NH_PIPE_AFTER} \
     --cmd "$R K=(1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2); Q=(0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7); python scripts/run_spec.py --n-iter ${NH_CV_NITER:-1000} --K \${K[\$SLURM_ARRAY_TASK_ID]} --q \${Q[\$SLURM_ARRAY_TASK_ID]}")
   SEL=$(jid --name ${RUN}_select --tasks 1 --cpus 2 --mem 8G --after "$CV" \
     --cmd "$R python scripts/compare_models.py && python scripts/collect_sweep.py")
   # third task: the one-group model at the selected q, which step 3 uses when K = 2 is selected
   FIN=$(jid --name ${RUN}_final --tasks 3 --cpus 4 --mem 8G --concurrent 3 --after "$SEL" \
-    --cmd "$R A=('--from-selection selected' '--from-selection runner_up' 'K1SEL'); if [[ \${A[\$SLURM_ARRAY_TASK_ID]} == K1SEL ]]; then python scripts/fit_final.py --skip-existing --K 1 --q \$(python scripts/selected_q.py); else python scripts/fit_final.py --skip-existing \${A[\$SLURM_ARRAY_TASK_ID]}; fi")
+    --cmd "$R A=('--from-selection selected' '--from-selection runner_up' 'K1SEL'); if [[ \${A[\$SLURM_ARRAY_TASK_ID]} == K1SEL ]]; then python scripts/fit_final.py --skip-existing --n-iter \${NH_CV_NITER} --K 1 --q \$(python scripts/selected_q.py); else python scripts/fit_final.py --skip-existing --n-iter \${NH_CV_NITER} \${A[\$SLURM_ARRAY_TASK_ID]}; fi")
   if [[ "$RUN" == "bin10" || "$RUN" == "w25" ]]; then
     VAL=$(jid --name ${RUN}_valid --tasks 1 --cpus 2 --mem 8G --after "$FIN" \
       --cmd "$R python scripts/validate_once.py")

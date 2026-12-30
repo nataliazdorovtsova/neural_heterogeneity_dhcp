@@ -22,6 +22,8 @@ figures/fig7_model_comparison.{png,pdf}.
 
 import json
 
+import os
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -35,7 +37,7 @@ from scripts.run_spec import load, VARIANT
 
 PERINFANT = paths.RESULTS / "perinfant"
 PROV = paths.RESULTS / "provenance"
-N_ITER = 1000
+N_ITER = int(os.environ.get("NH_CV_NITER", 1000))   # D32 runs: 5000 (same variable as run_bin10_step2.sh)
 
 
 def n_params(K, q, D, M=splines.M_DEFAULT):
@@ -76,7 +78,7 @@ def paired(a, b):
 def main():
     df = load_records()
     if df.empty:
-        raise SystemExit("no per-infant records with n_iter = 1000")
+        raise SystemExit(f"no per-infant records with n_iter = {N_ITER}")
     base = baseline_pointwise()
     n = len(base)
     assert all(len(l) == n and set(l.index) == set(base.index) for l in df.lpd), \

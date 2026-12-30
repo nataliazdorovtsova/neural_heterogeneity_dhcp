@@ -26,7 +26,7 @@ jid() {
 
 for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
   Q=$(python3 -c "import json; print(json.load(open('${PROJECT}/results/${RUN}/selection.json'))['selected']['q'])")
-  R="export NH_RUN=${RUN};"
+  R="export NH_RUN=${RUN}; export NH_CV_NITER=${NH_CV_NITER:-1000};"
   BOOT=$(jid --name ${RUN}_boot --tasks 10 --cpus 4 --mem 8G --concurrent 8 \
     --cmd "$R python scripts/bootstrap.py --per-replicate --q $Q --chunk \$SLURM_ARRAY_TASK_ID --n-boot 100")
   PERM=$(jid --name ${RUN}_perm --tasks 10 --cpus 4 --mem 8G --concurrent 6 \

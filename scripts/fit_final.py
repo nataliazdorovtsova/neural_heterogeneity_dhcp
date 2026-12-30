@@ -10,6 +10,7 @@ validation infants are not touched.
 Writes results/final/K{K}_q{q}.npz and a provenance record.
 """
 
+import os
 import argparse
 import json
 import time
@@ -27,7 +28,11 @@ OUT = paths.RESULTS / "final"
 SEED_BASE = 900_000          # distinct from the CV seeds (10000*fold + restart)
 
 
-def fit_best(X, B, K, q, M=splines.M_DEFAULT, n_init=20, n_iter=1000, seed_base=SEED_BASE,
+# Sweeps per fit for steps 2 and 3: NH_CV_NITER (unset = 1000, the runs before D32; D32 runs: 5000)
+N_ITER_DEFAULT = int(os.environ.get("NH_CV_NITER", 1000))
+
+
+def fit_best(X, B, K, q, M=splines.M_DEFAULT, n_init=20, n_iter=N_ITER_DEFAULT, seed_base=SEED_BASE,
              extra_inits=()):
     """Fit n_init random starts (plus any given `extra_inits`) in one vectorised
     pass and keep the best. Returns (params, trace, converged, restart spread)."""
@@ -80,7 +85,7 @@ def main():
                     help="do nothing if this model is already fitted (same seeds give the same fit)")
     ap.add_argument("--M", type=int, default=splines.M_DEFAULT)
     ap.add_argument("--n-init", type=int, default=20)
-    ap.add_argument("--n-iter", type=int, default=1000)
+    ap.add_argument("--n-iter", type=int, default=N_ITER_DEFAULT)
     ap.add_argument("--variant", default=VARIANT,
                     help="feature set in results/features/ (default: the primary network)")
     a = ap.parse_args()
