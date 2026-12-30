@@ -1035,8 +1035,9 @@ Supersedes the D28 measure (subgraph centrality, the diagonal).*
   sweeps per fit (`NH_CV_NITER`); the selection is used only if every fit in
   the K × q grid converged; steps 3–6 follow the selected model (D29). Step 3b
   final fit 20,000 iterations.
-- **fx20:** features, PLS, steps 2–3 (axes), to check that fx25 does not
-  depend on the threshold; steps 4–6 only if fx25 finds something.
+- **fx20:** ~~features, PLS, steps 2–3 only~~ **the whole pipeline, as fx25
+  (Natalia, 2026-12-30, before any result)**: features, PLS, steps 2–6 and
+  the total-weight analyses (D26, D27), so both thresholds are complete.
 - **Reported first:** axis 1 vs edge count and pre-threshold density; the GA
   positive control; convergence.
 - nx25 (S47) stays as recorded.
