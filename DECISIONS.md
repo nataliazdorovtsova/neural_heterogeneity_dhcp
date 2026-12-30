@@ -976,6 +976,42 @@ result.*
   decision and the code behind each. Every run is checked against it; a
   method change is applied to every row that shares the element.
 
+
+---
+
+## D31. Fixed-count per-bin networks: 25% main, 20% check, two longest bins merged
+
+*2026-12-30. Natalia, after the threshold diagnostics
+(`scripts/check_fixed_count_threshold.py`; `results/threshold_check/`).
+Chosen on network properties only, before any result on the new networks.
+Resolves D4 / PIPELINE.md open point 1; not yet confirmed with Anchal (asked
+2026-12-29).*
+
+**Problem.** `perbin25_mst` keeps 25% of each infant's *own* nonzero edges per
+distance bin (Anchal's code: `& (w > 0)` in the bin count), so edge count is
+711–1,007 and falls with PMA (r = −0.67). With a binary measure, nx25 axis 1
+was density (r = 0.90, S47).
+
+**Decision.**
+- **Fixed count:** in each distance bin, every infant keeps their strongest
+  nonzero edges up to round(p × all possible edges in the bin), plus their own
+  maximum-weight spanning tree; µ weights kept. Same bins as Anchal (10
+  equal-width bins of the neonatal AAL90 centroid distances).
+- **The two longest bins (> 79 mm) are merged** (9 bins). The longest bin had
+  37 possible edges, mostly diagonal interhemispheric frontal–occipital pairs;
+  at 25% its quota could not be filled in 179 of 753 sessions.
+- **Main: p = 25%** (`data/connectomes/perbin25fix_mst_n753_nbins9/`): the
+  only change from `perbin25_mst` is the fixed count (+ merged bins), so
+  results stay comparable with o25, nx25 and Anchal's work. Diagnostics:
+  1,004–1,026 edges; 40 sessions short of the long-range quota (≤ 17 edges).
+- **Check: p = 20%** (`perbin20fix_mst_n753_nbins9/`): 812–831 edges; 4
+  sessions short (≤ 6 edges); fewer weak edges.
+- Built by `scripts/build_fixed_count_stack.py`; the same code without the two
+  changes reproduces Anchal's stack exactly (753 / 753).
+- Known remainder: at every threshold older infants keep relatively more of
+  their weak edges (r ≈ 0.75 with PMA), because they have fewer nonzero edges.
+- Which runs move to the new networks is a separate step (PIPELINE.md).
+
 ---
 
 ## Open — needs a decision or an answer

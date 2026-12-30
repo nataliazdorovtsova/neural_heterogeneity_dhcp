@@ -119,3 +119,8 @@ Participant-level files (`results/`, `data/`) have never been committed.
 (dated 2022-10-31). The neonatal AAL90 centroids (`coor_neonate`) that Anchal's
 per-bin thresholding uses for its distance bins (`build_perbin_mst_stack.py`).
 sha256 `b159963cc161b6fc35f27ec00c3658d72cff536c7677fff355ed1a9947f0a8b8`, identical to source.
+
+**Added 2026-12-30 (D31):** `data/connectomes/perbin25fix_mst_n753_nbins9/` and
+`perbin20fix_mst_n753_nbins9/`, **built here** (not copied) by
+`scripts/build_fixed_count_stack.py` from `unthresholded_n753/mu_unthresholded_stack.npy`
+and `atlases/shi2011_aal90.mat`. Method, checks and sha256 in each folder's README.md.

@@ -11,6 +11,7 @@ every row that shares the element. Last audited: 2026-12-29 (D29, D30).
 | Primary run | `nx25` | D28, D29 | `paths.RUNS` |
 | Infants | earliest scan per infant, 670; family-safe split 568 training / 102 validation; the D20 seven excluded | D3, D20, D24 add. | `results/nx25/cohort/`, `excluded_infants.csv`, applied by `run_spec.load()` and `build_dense_lobes.py` |
 | Network | each infant's own network: top 25% of edges per distance bin (10 bins) + own maximum spanning tree, FBC weights (`perbin25_mst`) | D25 | `paths.STACK` |
+| Network, from the next run | **fixed count:** every infant keeps the same number of their strongest edges per distance bin (25% of possible; two longest bins merged, 9 bins) + own MST; FBC weights (`perbin25fix_mst_n753_nbins9`); check at 20% | D31 | `scripts/build_fixed_count_stack.py` |
 | Edges | edges that are zero in every primary infant removed (no effect on a nodal measure) | D28 | `build_dense_lobes.py` |
 | **Brain measure** | **networkx communicability: `nx.subgraph_centrality` (binary graph, no normalisation), log, mean per lobe (6 lobes × 2 hemispheres = 12)** | D28, D29 | `build_dense_lobes.py --measure nx_subgraph` → `results/features/nx25_comm_lobe.npz` |
 | Brain-side age adjustment | always: the brain values are adjusted for PMA at scan (factor-model positions in steps 3–6; direct lobe z-scores in PLS; a PMA spline when a brain variable is not age-adjusted, e.g. total weight) | D21, D24 add., D30 | see rows below |
