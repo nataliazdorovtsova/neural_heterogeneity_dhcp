@@ -2408,3 +2408,48 @@ PMA). The D20 seven are not outliers here (min z −1.5).
 - With total weight and edge count as covariates the polygenic LV1 drops
   to p = 0.58: what signal there is overlaps with the global network size
   (S44, S45).
+
+
+---
+
+## S47 Run nx25, steps 2–6 (D29, D30) — PROVISIONAL
+
+*2026-12-29/30. networkx subgraph centrality (binary, logged, 12 lobes) on
+each infant's own `perbin25_mst` network; the whole pipeline as o25. Step 6
+with the D30 behaviour covariates. Results: `results/nx25/`; figures
+`figures/nx25/`. **Provisional:** the networks keep 25% of each infant's own
+nonzero edges, so edge count varies (711–1,007) and falls with PMA
+(PIPELINE.md open point 1; question sent to Anchal 2026-12-29).*
+
+**Step 2.** K = 1, q = 7 selected (runner-up K2q6).
+
+**Step 3: one global axis.** Axis 1 holds **94.3%** of the variance (95% CI
+93.5–95.0%); all 12 lobes load 0.78–0.83. It is the only axis above the
+permutation null (p_fwe = 0.001; axes 2–7 p = 1.0). It correlates
+**r = 0.90 with network density**. Axis 2 (3.2%, a left vs right contrast)
+replicates across split-halves (median 0.996) but is below the null; with
+one axis taking 94%, the share-based null cannot pass a later axis.
+Lobe values fall 2.0–2.6 SD from 30 to 42 weeks.
+
+**Step 3b.** L1_q7 selected; final fit converged (20,000 iterations,
+relative change 4.5 × 10⁻¹⁰). Spread at 30 weeks = 1.27 × the 40-week
+spread (1.13–1.34); o25: 1.64.
+
+**Step 4.** The GA-at-birth positive control is **lost** (axis 1 β = +0.10,
+p_bonf = 0.22). Passing: male → axis 1 (−0.30, p_bonf = 0.002); birth
+weight z → axis 3 (−0.19) and head circumference → axis 3 (−0.43), both
+p_bonf < 0.001. Artefact checks: unthresholded density → axis 1, β = 1.28
+(p < 10⁻⁴); motion → axes 1 and 3 (p ≤ 0.015).
+
+**Steps 5, 5b, 6.** Null. Step 5: smallest primary q = 0.37; lobes 0.42;
+positive controls: volume → axes 1 and 3 nominal (p = 0.034, 0.027).
+Exploratory PRS × PMA on axis 1: ADHD, autism, schizophrenia, depression
+pass BH over 30 (q 0.003–0.042), not interpreted (axis 1 = density).
+Step 5b: smallest q = 0.36. Step 6: smallest q = 0.16 (axes), 0.38
+(lobes).
+
+**Reading.** With a binary measure on networks whose edge count varies, the
+main difference between infants is how many edges they kept: axis 1 is
+density (r = 0.90). This confirms PIPELINE.md open point 1 empirically. The
+regional (axes 2+) and genetic results cannot be read until the thresholding
+is settled.
