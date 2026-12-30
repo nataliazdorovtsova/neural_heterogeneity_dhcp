@@ -1076,8 +1076,13 @@ that does not use the model "stands on its own and is kind of weird".*
 - The axes are those of the model whose positions steps 4–6 use (step 3b).
   If step 3b selects a q different from step 2's, the step 3b q is used
   (D29: follow the selection) and the difference is reported.
-- **Correction across the PLS analyses: to be set by Natalia before the
-  results are read** (the D24 rule covered two analyses; there are now four).
+- **Correction: one family per strand (Natalia, 2026-12-30, before any
+  result).** The D24 addendum 2 rule is applied within each strand: BH over
+  the two LV1 p-values (genes, behaviour) of the lobe PLS, and separately of
+  the axes PLS; LV2 onwards by gatekeeping within an analysis whose LV1
+  passes. Why: the strands use the same data but ask different questions
+  (lobe differences vs axes of variation). Each `run_pls.py` call is one
+  strand, so its `primary` block in `pls_summary.json` is the family.
 
 Run on fx25 and fx20 (jobs after the step 3b report).
 
