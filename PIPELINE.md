@@ -80,6 +80,17 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
 6. The validation infants have been looked at more than once; D27's
    "replication" is a consistency check within the same sample.
 7. GWAS sources behind the polygenic scores are not yet confirmed (yh03).
+9. **Which communicability is "the lab's" is not settled (2026-12-30).** The
+   primary measure (D28) is `nx.subgraph_centrality` = the *diagonal* of
+   `nx.communicability` (a region's walks back to itself), on the binary
+   graph. The evidence that this is Anchal's measure is one archived
+   threshold-test script (`archive_not_in_use/connectome_threshold_tests/
+   run_topological_measures.py`). Her current scripts compute no
+   communicability. The lab's generative-network-model code in her folder
+   (`gnm/utils/graph_properties.py`) defines communicability as the
+   **weighted, strength-normalised** `exp(S^-1/2 W S^-1/2)`, which is our
+   original measure (o25). To confirm with Anchal / the published methods
+   before the next run.
 8. **Convergence is checked for every fit before its result is used.** nx25
    step 2: all K = 1 fits converged, but every K = 2 fit with q ≥ 1 failed
    the rule (relative change < 10⁻⁶) in at least one fold at 1,000 sweeps.
