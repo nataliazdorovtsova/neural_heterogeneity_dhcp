@@ -1044,6 +1044,45 @@ Supersedes the D28 measure (subgraph centrality, the diagonal).*
 
 ---
 
+## D33. Both PLS analyses take their brain block from the mixture model
+
+*2026-12-30. Natalia, before any fx25/fx20 result from step 3b on. Changes
+the D24 addendum ("direct lobe z-scores, not the factor model's"): a PLS
+that does not use the model "stands on its own and is kind of weird".*
+
+**The study has three strands, all from one model:**
+1. The model: in which ways do infants differ (steps 2, 3, 3b, 4)?
+2. Do the lobe differences, as the model describes them, go with genes and
+   behaviour? (lobe PLS; steps 5, 5b, 6 on lobes)
+3. Do the model's axes of variation go with genes and behaviour? (axes PLS;
+   steps 5, 5b, 6 on axes 1–3)
+
+**Decision.**
+- **Lobe PLS (strand 2):** the 12 lobe z-scores of `positions_scaled.csv`,
+  i.e. age-adjusted by the step 3b mixture model (mean trajectory and
+  age-dependent spread), as in bin10 (D21). `run_pls.py --brain lobes` →
+  `results/<run>/pls/`, figure `b16_pls_lobes`.
+- **Axes PLS (strand 3, new):** each infant's positions on **all** the axes
+  of the step 3b model (`axis1` … `axisQ` of `positions_scaled.csv`).
+  `run_pls.py --brain axes` → `results/<run>/pls_axes/`, figure
+  `b17_pls_axes`.
+- Everything else as the D24/D25/D28 PLS: the 10 D22 scores; the 10
+  behaviour scales; genetic-side and behaviour-side covariates (D30)
+  residualised from both blocks; 10,000 family-block permutations and
+  bootstraps; train → validation replication; the same sensitivity analyses.
+- The PLS on directly age-adjusted lobes (`pls_<run>/`, `b13_pls`) is kept
+  as a check of the age adjustment (PIPELINE open point 3), not reported as
+  a main result.
+- The axes are those of the model whose positions steps 4–6 use (step 3b).
+  If step 3b selects a q different from step 2's, the step 3b q is used
+  (D29: follow the selection) and the difference is reported.
+- **Correction across the PLS analyses: to be set by Natalia before the
+  results are read** (the D24 rule covered two analyses; there are now four).
+
+Run on fx25 and fx20 (jobs after the step 3b report).
+
+---
+
 ## Open — needs a decision or an answer
 - **How to handle the per-infant global weight scale** (S29, S32). Axis 2
   ≈ total edge weight (r = 0.89). Max normalisation of clustering creates

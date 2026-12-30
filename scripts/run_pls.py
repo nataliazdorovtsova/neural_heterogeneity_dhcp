@@ -5,10 +5,15 @@ method.
     NH_RUN=bin10_no7 python scripts/run_pls.py [--positions positions_scaled.csv]
                                                [--n-perm 10000] [--n-boot 10000]
 
-Lobe block: the 12 age-adjusted lobe z-scores of a positions file, entered
-directly (no factor model): positions_scaled.csv (bin10, D21; code check,
-S42) or positions_<tag>.csv from scripts/build_dense_lobes.py (D24).
-Output: results/<run>/pls/ for positions_scaled.csv, else pls_<tag>/.
+Brain block (--brain):
+  lobes  the 12 age-adjusted lobe z-scores of a positions file:
+         positions_scaled.csv, written by the mixture model (step 3b; bin10,
+         D21; from D33 on the main lobe PLS) or positions_<tag>.csv from
+         scripts/build_dense_lobes.py (direct age adjustment, D24; now a check).
+  axes   (D33) each infant's positions on all the axes of the step 3b model
+         (axis1 ... axisQ of positions_scaled.csv).
+Output: results/<run>/pls/ (lobes) or pls_axes/ (axes) for positions_scaled.csv,
+else pls_<tag>/.
 
 PLS 1, polygenic scores (n = 411, EUR ancestry, D9):
   prs_d22        main with --prs-primary d22 (D25; run o25 and the w25
@@ -99,13 +104,17 @@ def add_totals(d):
     return d, True
 
 
+BRAIN_BLOCK = "lobes"    # --brain: "lobes" or "axes" (D33)
+BRAIN_COLS = LOBES
+
+
 def run_one(name, d, ycols, covfun, rank, n_perm, n_boot):
     def blocks(sub):
         C = covfun(sub)
         Y = sub[ycols].values.astype(float)
         if rank:
             Y = np.apply_along_axis(stats.rankdata, 0, Y)
-        return residualise(sub[LOBES].values, C), residualise(Y, C)
+        return residualise(sub[BRAIN_COLS].values, C), residualise(Y, C)
 
     X, Y = blocks(d)
     r = P.pls(X, Y, d.family.values, n_perm=n_perm, n_boot=n_boot)
@@ -119,7 +128,7 @@ def run_one(name, d, ycols, covfun, rank, n_perm, n_boot):
                            p_perm=r["p_perm"], s_null_95=r["s_perm_95"], r_validation=rep["r"],
                            p_validation=rep["p"]))
     rows = []
-    for block, names, U, bsr, rs, ci in (("lobes", LOBES, r["U"], r["bsr_x"], r["rx"], r["rx_ci"]),
+    for block, names, U, bsr, rs, ci in ((BRAIN_BLOCK, BRAIN_COLS, r["U"], r["bsr_x"], r["rx"], r["rx_ci"]),
                                           ("y", ycols, r["V"], r["bsr_y"], r["ry"], r["ry_ci"])):
         for i, v in enumerate(names):
             for l in range(min(L, 3)):
@@ -172,11 +181,21 @@ def main():
     ap.add_argument("--out", help="output folder name under results/<run>/ (default: from --positions)")
     ap.add_argument("--beh-age", choices=("scan_and_questionnaire", "questionnaire"), default="scan_and_questionnaire",
                     help="age covariates of the behaviour PLS: + PMA spline (D24) or questionnaire age only (D28)")
+    ap.add_argument("--brain", choices=("lobes", "axes"), default="lobes",
+                    help="brain block: the 12 lobe z-scores, or the axis positions of the step 3b model (D33)")
     a = ap.parse_args()
-    global OUT, PRIMARY_PLS, BEH_QUESTIONNAIRE_AGE_ONLY
+    global OUT, PRIMARY_PLS, BEH_QUESTIONNAIRE_AGE_ONLY, BRAIN_BLOCK, BRAIN_COLS
+    BRAIN_BLOCK = a.brain
+    if BRAIN_BLOCK == "axes":
+        assert a.positions == "positions_scaled.csv", "axis positions come from the mixture model (step 3b)"
+        head = pd.read_csv(paths.RESULTS / a.positions, nrows=1).columns
+        BRAIN_COLS = sorted([c for c in head if c.startswith("axis")], key=lambda c: int(c[4:]))
+        assert BRAIN_COLS == [f"axis{i}" for i in range(1, len(BRAIN_COLS) + 1)] and BRAIN_COLS
     BEH_QUESTIONNAIRE_AGE_ONLY = a.beh_age == "questionnaire"
     if a.out:
         OUT = paths.RESULTS / a.out
+    elif a.positions == "positions_scaled.csv" and BRAIN_BLOCK == "axes":
+        OUT = paths.RESULTS / "pls_axes"
     elif a.positions != "positions_scaled.csv":
         OUT = paths.RESULTS / ("pls_" + a.positions.removeprefix("positions_").removesuffix(".csv"))
     OUT.mkdir(parents=True, exist_ok=True)
@@ -199,7 +218,7 @@ def main():
                            a.n_perm, a.n_boot))
 
     b = load_behaviour(a.positions)
-    b = b.dropna(subset=CBCL + ECBQ + LOBES + ["age_cbcl_clean", "age_ecbq_clean", "ga_birth", "scan_age"])
+    b = b.dropna(subset=CBCL + ECBQ + BRAIN_COLS + ["age_cbcl_clean", "age_ecbq_clean", "ga_birth", "scan_age"])
     b = b.reset_index(drop=True)
     for name, rank in (("behaviour", False), ("behaviour_rank", True)):
         out.append(run_one(name, b, CBCL + ECBQ, behaviour_covariates, rank, a.n_perm, a.n_boot))
@@ -208,7 +227,7 @@ def main():
         out.append(run_one("behaviour_totals", b, CBCL + ECBQ, with_totals(behaviour_covariates), False,
                            a.n_perm, a.n_boot))
 
-    summ = dict(run=paths.RUN, positions=a.positions, n_perm=a.n_perm, n_boot=a.n_boot,
+    summ = dict(run=paths.RUN, positions=a.positions, brain=BRAIN_BLOCK, brain_cols=BRAIN_COLS, n_perm=a.n_perm, n_boot=a.n_boot,
                 prs_primary=a.prs_primary, beh_age=a.beh_age, primary_analyses=list(PRIMARY_PLS), psych_scores=psych, analyses=out, primary=primary_family(out))
     (OUT / "pls_summary.json").write_text(json.dumps(summ, indent=2, default=float))
     print(json.dumps(summ, indent=1, default=float))

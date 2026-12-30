@@ -33,7 +33,9 @@ The names follow the bin10 steps:
 | `b10_covariates`, `b10b_ga_spread` | 4: infant characteristics | `scripts/run_bin10_step4.py` |
 | `b11_prs`, `b11b_prs_factors` | 5, 5b: polygenic scores | `scripts/run_bin10_step5.py`, `run_bin10_step5b.py` |
 | `b12_outcomes` | 6: behaviour at 18 months | `scripts/run_bin10_step6.py` |
-| `b13_pls` | PLS: polygenic scores and behaviour × 12 lobes | `scripts/fig_pls.py` |
+| `b13_pls` | PLS: polygenic scores and behaviour × 12 lobes (fx runs: lobes age-adjusted directly, D24; a check from D33) | `scripts/fig_pls.py` |
+| `b16_pls_lobes` | PLS: polygenic scores and behaviour × the mixture model's 12 lobe z-scores (D33, strand 2) | `scripts/fig_pls.py --dir pls` |
+| `b17_pls_axes` | PLS: polygenic scores and behaviour × positions on the mixture model's axes (D33, strand 3) | `scripts/fig_pls.py --dir pls_axes` |
 | `b14_global_weight` | total connection weight and the genetic check (o25, D26) | `scripts/run_global_weight.py` |
 | `b15_lobe_strength` | lobe strength and the training / validation check (o25, D27) | `scripts/run_weight_followup.py` |
 

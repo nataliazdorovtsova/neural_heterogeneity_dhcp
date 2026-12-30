@@ -53,7 +53,8 @@ def main():
     src = paths.RESULTS / a.dir
     summ = json.loads((src / "pls_summary.json").read_text())
     prim = summ["primary"]
-    rows = [(n, TITLES[n]) for n in summ.get("primary_analyses", ["prs_condition", "behaviour"])]
+    brain = summ.get("brain", "lobes")
+    rows = [(n, TITLES[n].replace("× lobes", f"× {brain}")) for n in summ.get("primary_analyses", ["prs_condition", "behaviour"])]
     fs.apply_style()
     fig = plt.figure(figsize=(17, 12))
     gs = fig.add_gridspec(2, 3, width_ratios=[0.9, 1, 1], wspace=0.55, hspace=0.45,
@@ -78,16 +79,20 @@ def main():
         q = prim[name]["lv1_q_bh"]
         ax.set_title(f"{'AB'[i]}   {title}\nn = {n}; LV1 q (FDR over the two) = {q:.2f}", loc="left",
                      fontsize=12, fontweight="bold")
-        lob = sal[(sal.block == "lobes") & (sal.lv == 1)]
-        ci_panel(fig.add_subplot(gs[i, 1]), lob, [g.removeprefix("z_").replace("_", " ") for g in lob.variable], fs.COLOR_CYCLE[1])
+        lob = sal[(sal.block == brain) & (sal.lv == 1)]
+        ci_panel(fig.add_subplot(gs[i, 1]), lob, [g.removeprefix("z_").replace("_", " ").replace("axis", "axis ")
+                                                  for g in lob.variable], fs.COLOR_CYCLE[1])
         yv = sal[(sal.block == "y") & (sal.lv == 1)]
         lab = PRS_LABEL if name.startswith("prs") else BEHAVIOUR_LABEL
         ci_panel(fig.add_subplot(gs[i, 2]), yv, [lab.get(v, v) for v in yv.variable], fs.COLOR_CYCLE[2])
-    fig.text(0.07, 0.965, "Partial least squares: lobe communicability with polygenic scores and with behaviour",
+    what = "lobe communicability" if brain == "lobes" else "positions on the mixture-model axes"
+    fig.text(0.07, 0.965, f"Partial least squares: {what} with polygenic scores and with behaviour",
              fontsize=15, fontweight="bold")
     fig.text(0.07, 0.01,
-             f"Run {paths.RUN}. Lobe values: weighted communicability, age-adjusted (D24). Both blocks residualised on "
-             "covariates. 10,000 family-block permutations (deflated for LV ≥ 2) and 10,000 family bootstraps.\n"
+             f"Run {paths.RUN}. Brain block: {brain}, from {summ['positions']} "
+             f"({'age-adjusted by the mixture model, step 3b' if summ['positions'] == 'positions_scaled.csv' else 'direct age adjustment, D24'}). "
+             "Both blocks residualised on "
+             f"covariates. {summ['n_perm']:,} family-block permutations (deflated for LV ≥ 2) and {summ['n_boot']:,} family bootstraps.\n"
              "Middle and right: LV1 only; filled points |bootstrap ratio| ≥ 2.58. An LV is interpreted only if it "
              "passes the FDR rule (D24 addendum 2).", fontsize=fs.NOTE_SIZE - 1, color=fs.TEXT_SECONDARY, va="bottom")
     fs.save_figure(fig, paths.FIGURES / a.name)

@@ -33,7 +33,8 @@ every row that shares the element. Last audited: 2026-12-29 (D29, D30).
 | 5 Polygenic scores | position ~ PRS + genetic-side covariates; 10 × axes 1–3, BH 30; lobes BH 120 | `run_bin10_step5.py` | `step5/` |
 | 5b Genetic factors | 5 factor means (Grotzinger groups), same model; BH 15 | `run_bin10_step5b.py` | `step5b/` |
 | 6 Behaviour | behaviour ~ position + behaviour-side covariates; 10 × axes 1–3, BH 30; lobes BH 120; partial Spearman beside | `run_bin10_step6.py` | `step6/` |
-| PLS | 12 lobe z-scores × 10 PRS, and × 10 behaviour scales; covariates residualised from both blocks (genetic-side / behaviour-side); 10,000 family permutations and bootstraps; BH over the two LV1; gatekeeping for LV2+ | `run_pls.py --prs-primary d22 --beh-age questionnaire` | `pls_nx25/` |
+| PLS, lobes (strand 2) | **from D33:** the 12 lobe z-scores of the mixture model (`positions_scaled.csv`, step 3b) × 10 PRS, and × 10 behaviour scales; covariates residualised from both blocks (genetic-side / behaviour-side); 10,000 family permutations and bootstraps; gatekeeping for LV2+; correction across the PLS analyses: to be set (D33). Direct lobe z-scores (`positions_<run>.csv`, D24) kept as a check | `run_pls.py --brain lobes --positions positions_scaled.csv --prs-primary d22 --beh-age questionnaire` | `pls/` (check: `pls_<run>/`) |
+| PLS, axes (strand 3) | **D33:** positions on all axes of the step 3b model × the same two blocks, same settings | `run_pls.py --brain axes ...` | `pls_axes/` |
 
 ## Total connection weight (D26, D27; post hoc, exploratory)
 
@@ -75,8 +76,9 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
    through total connection weight, which is the one positive result.
 3. **Two age adjustments of the same lobe values:** direct lobe z-scores
    (PLS) and factor-model positions (steps 4–6). bin10: r ≥ 0.977; to be
-   checked on nx25.
-4. Step 3b chooses q separately from step 2 (o25: both 7).
+   checked on nx25. **From D33 the PLS uses the model's values too**; the
+   direct version stays only as a check (correlation reported for fx25/fx20).
+4. Step 3b chooses q separately from step 2 (o25: both 7). Steps 4–6 and both PLS analyses (D33) use the step 3b model's positions; step 3 tests the step 2 model.
 5. D26 behaviour models use linear PMA; D26 genetic models use a PMA spline.
 6. The validation infants have been looked at more than once; D27's
    "replication" is a consistency check within the same sample.
