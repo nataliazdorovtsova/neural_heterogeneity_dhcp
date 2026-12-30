@@ -1,4 +1,4 @@
-"""Weighted lobe communicability on a dense connectome stack, age-adjusted
+"""Lobe communicability on a dense connectome stack, age-adjusted
 for PLS (DECISIONS D24).
 
     NH_RUN=w25 python scripts/build_dense_lobes.py --stack S.npy \\
@@ -9,10 +9,16 @@ topology only) is kept as an option for a later analysis.
 
 1. Stack (90, 90, n) of weighted networks, third axis matched to the cohort
    by session through the participants file (subject_index, session).
-2. Per region: weighted communicability, strength-normalised (Crofts &
-   Higham 2009; features.communicability). It is invariant to a global
-   rescaling of an infant's weights (checked below). Regions are averaged
-   into the 12 lobe x hemisphere groups (build_bin10.lobe_means).
+2. Per region, by --measure:
+   - nx_comm (D32, the primary measure from fx25/fx20 on): nx.communicability,
+     which binarises the network (every retained edge = 1) and takes
+     expm(A); each region's mean communicability to the other 89, logged.
+   - nx_subgraph (D28, nx25): the diagonal of the same matrix, logged.
+   - normalised (default; D24, w25/o25): weighted communicability,
+     strength-normalised (Crofts & Higham 2009; features.communicability),
+     invariant to a global rescaling of an infant's weights (checked below).
+   Regions are averaged into the 12 lobe x hemisphere groups
+   (build_bin10.lobe_means).
 3. Age adjustment, fitted in the training infants without the D20 seven
    (scripts/compare_age_spread.py): a restricted cubic spline mean in PMA
    per lobe, and a log SD of M0 (constant), M1 (one age scale shared by the
