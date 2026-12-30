@@ -62,6 +62,12 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
    have more nonzero edges (2,783–3,970; r = −0.69 with PMA), so they keep
    more. Asked Anchal whether this is intended and whether a fixed-count
    version (same number of edges per bin for every infant) exists.
+   **History:** found on 2026-10-08 (D4), and a fixed-count rebuild was
+   requested (25% of *possible* edges per bin = 1,001 for everyone + own
+   MST). It was never delivered in that form: Anchal's rebuild (w25, D24) used
+   one group mask for everyone. bin10 (D19) fixed the count but thresholded
+   globally (no distance bins). D25 (o25) returned to `perbin25_mst` without
+   D4 being raised again.
 2. **Weighted vs binary.** D24 chose weighted edges (Duncan); D28 made the
    primary measure binary (networkx binarises). The weights now enter only
    through total connection weight, which is the one positive result.
