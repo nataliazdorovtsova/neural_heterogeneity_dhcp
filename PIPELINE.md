@@ -8,9 +8,10 @@ every row that shares the element. Last audited: 2026-12-29 (D29, D30).
 
 | element | current choice | decision | where in code |
 |---|---|---|---|
-| Primary run | `nx25` | D28, D29 | `paths.RUNS` |
+| Primary run | `nx25` → **`fx25`** (from D32; nx25 provisional, S47) | D28, D29, D32 | `paths.RUNS` |
 | Infants | earliest scan per infant, 670; family-safe split 568 training / 102 validation; the D20 seven excluded | D3, D20, D24 add. | `results/nx25/cohort/`, `excluded_infants.csv`, applied by `run_spec.load()` and `build_dense_lobes.py` |
 | Network | each infant's own network: top 25% of edges per distance bin (10 bins) + own maximum spanning tree, FBC weights (`perbin25_mst`) | D25 | `paths.STACK` |
+| Brain measure, from the next run | **`nx.communicability`** (binary), each region's mean communicability with the other 89 regions, log, mean per lobe | D32 | `build_dense_lobes.py --measure nx_comm` |
 | Network, from the next run | **fixed count:** every infant keeps the same number of their strongest edges per distance bin (25% of possible; two longest bins merged, 9 bins) + own MST; FBC weights (`perbin25fix_mst_n753_nbins9`); check at 20% | D31 | `scripts/build_fixed_count_stack.py` |
 | Edges | edges that are zero in every primary infant removed (no effect on a nodal measure) | D28 | `build_dense_lobes.py` |
 | **Brain measure** | **networkx communicability: `nx.subgraph_centrality` (binary graph, no normalisation), log, mean per lobe (6 lobes × 2 hemispheres = 12)** | D28, D29 | `build_dense_lobes.py --measure nx_subgraph` → `results/features/nx25_comm_lobe.npz` |
@@ -86,7 +87,7 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
    The selection (K1q7 over K2q6 by 15.8) compared converged with
    unconverged fits. In the next run, step 2 gets more sweeps and the
    selection is accepted only when the compared fits converged.
-9. **Which communicability is "the lab's" is not settled (2026-12-30).** The
+9. ~~Which communicability is "the lab's" is not settled.~~ **Settled by D32 (nx.communicability, mean to other regions).** The
    primary measure (D28) is `nx.subgraph_centrality` = the *diagonal* of
    `nx.communicability` (a region's walks back to itself), on the binary
    graph. The evidence that this is Anchal's measure is one archived

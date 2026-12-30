@@ -25,10 +25,11 @@ jid() {
 }
 
 # NH_PIPE_AFTER=<jobid>: the cv array waits for that job (e.g. the feature build)
+# NH_CV_NITER: sweeps per cross-validation fit (default 1000; D32: 5000)
 for RUN in ${NH_PIPE_RUNS:-bin10 bin10_no7}; do   # NH_PIPE_RUNS=w25 for run w25
   R="export NH_RUN=${RUN};"
   CV=$(jid --name ${RUN}_cv --tasks 16 --cpus 4 --mem 8G --concurrent 16 ${NH_PIPE_AFTER:+--after $NH_PIPE_AFTER} \
-    --cmd "$R K=(1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2); Q=(0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7); python scripts/run_spec.py --n-iter 1000 --K \${K[\$SLURM_ARRAY_TASK_ID]} --q \${Q[\$SLURM_ARRAY_TASK_ID]}")
+    --cmd "$R K=(1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2); Q=(0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7); python scripts/run_spec.py --n-iter ${NH_CV_NITER:-1000} --K \${K[\$SLURM_ARRAY_TASK_ID]} --q \${Q[\$SLURM_ARRAY_TASK_ID]}")
   SEL=$(jid --name ${RUN}_select --tasks 1 --cpus 2 --mem 8G --after "$CV" \
     --cmd "$R python scripts/compare_models.py && python scripts/collect_sweep.py")
   # third task: the one-group model at the selected q, which step 3 uses when K = 2 is selected

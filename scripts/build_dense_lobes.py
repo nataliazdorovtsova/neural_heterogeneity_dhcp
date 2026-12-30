@@ -66,10 +66,11 @@ def main():
     ap.add_argument("--participants", required=True)
     ap.add_argument("--tag", default="dense25")
     ap.add_argument("--binarise", action="store_true")
-    ap.add_argument("--measure", choices=("normalised", "nx_subgraph"), default="normalised",
+    ap.add_argument("--measure", choices=("normalised", "nx_subgraph", "nx_comm"), default="normalised",
                     help="normalised: strength-normalised communicability, mean to other regions (D24); "
                          "nx_subgraph: networkx subgraph centrality = diagonal of nx.communicability, "
-                         "binary, logged (D28)")
+                         "binary, logged (D28); nx_comm: nx.communicability (binary), each region's "
+                         "mean communicability with the other 89 regions, logged (D32)")
     a = ap.parse_args()
 
     coh = pd.read_csv(paths.RESULTS / "cohort" / "cohort.csv")
@@ -83,7 +84,7 @@ def main():
     assert not coh.in_primary[idx.isna()].any(), f"primary sessions missing from the stack: {missing[:10]}"
 
     n = len(coh)
-    if a.measure == "nx_subgraph":
+    if a.measure in ("nx_subgraph", "nx_comm"):
         # D28: edges with zero weight in every primary infant are removed (a no-op for a nodal measure)
         prim_idx = idx[coh.in_primary.values.astype(bool) & idx.notna().values].astype(int).values
         any_edge = np.zeros((N, N), bool)
@@ -111,6 +112,18 @@ def main():
                 cm = nx.communicability(G)
                 assert np.allclose([cm[k][k] for k in range(N)], [sc[k] for k in range(N)], rtol=1e-8)
             continue
+        if a.measure == "nx_comm":
+            W = np.where(any_edge, W, 0.0)
+            G = nx.from_numpy_array(W)
+            cm = nx.communicability(G)              # binarises internally (A[A != 0.0] = 1)
+            C = np.array([[cm[r][c] for c in range(N)] for r in range(N)])
+            off = ~np.eye(N, dtype=bool)
+            comm[i] = np.log(np.array([C[r, off[r]].mean() for r in range(N)]))
+            if i < 5:
+                from scipy.linalg import expm
+                E = expm((W > 0).astype(float))
+                assert np.allclose(C, E, rtol=1e-8), "nx.communicability != expm(binary A)"
+            continue
         A = (W > 0).astype(float) if a.binarise else W
         comm[i] = communicability(A)
         if i == 0:
@@ -137,6 +150,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / f"{a.tag}_comm_lobe.npz", X=X, features=GROUP_NAMES, node=comm,
                         measure=("log networkx subgraph centrality (binary, D28)" if a.measure == "nx_subgraph" else
+                                 "log mean nx.communicability with the other regions (binary, D32)" if a.measure == "nx_comm" else
                                  ("binary" if a.binarise else "weighted") + " communicability (degree/strength-normalised)"), dhcp_id=coh.dhcp_id.values,
                         session=coh.session.values, stack=str(a.stack))
     pos = pd.DataFrame(dict(dhcp_id=coh.dhcp_id.astype(str), split=coh.split, scan_age=t))

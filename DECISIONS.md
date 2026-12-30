@@ -1012,6 +1012,35 @@ was density (r = 0.90, S47).
   their weak edges (r ≈ 0.75 with PMA), because they have fewer nonzero edges.
 - Which runs move to the new networks is a separate step (PIPELINE.md).
 
+
+---
+
+## D32. The measure is nx.communicability; run fx25 on the fixed-count networks
+
+*2026-12-30. Natalia, after talking to Anchal in person: Anchal's dHCP work
+now uses the networkx communicability function, and this line of research
+uses it. Committed before the run. Resolves PIPELINE.md open point 9.
+Supersedes the D28 measure (subgraph centrality, the diagonal).*
+
+- **Measure:** `nx.communicability(G)` on each infant's network (networkx
+  3.4.2; binary: it sets every nonzero weight to 1; = expm(A), checked on 5
+  sessions). One value per region = its **mean communicability with the
+  other 89 regions** (the off-diagonal row mean; the diagonal would be
+  subgraph centrality again). Logged (values span orders of magnitude), then
+  averaged within the 12 lobes. `build_dense_lobes.py --measure nx_comm`.
+- **Networks:** the fixed-count stacks of D31: `fx25` on
+  `perbin25fix_mst_n753_nbins9` (main), `fx20` on `perbin20fix_mst_n753_nbins9`
+  (check). Cohort, exclusions and covariates as nx25 (D29, D30).
+- **fx25:** the whole pipeline (features, PLS, steps 2–6). Step 2 with 5,000
+  sweeps per fit (`NH_CV_NITER`); the selection is used only if every fit in
+  the K × q grid converged; steps 3–6 follow the selected model (D29). Step 3b
+  final fit 20,000 iterations.
+- **fx20:** features, PLS, steps 2–3 (axes), to check that fx25 does not
+  depend on the threshold; steps 4–6 only if fx25 finds something.
+- **Reported first:** axis 1 vs edge count and pre-threshold density; the GA
+  positive control; convergence.
+- nx25 (S47) stays as recorded.
+
 ---
 
 ## Open — needs a decision or an answer
