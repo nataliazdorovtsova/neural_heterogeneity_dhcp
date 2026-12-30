@@ -73,3 +73,9 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
 6. The validation infants have been looked at more than once; D27's
    "replication" is a consistency check within the same sample.
 7. GWAS sources behind the polygenic scores are not yet confirmed (yh03).
+8. **Convergence is checked for every fit before its result is used.** nx25
+   step 2: all K = 1 fits converged, but every K = 2 fit with q ≥ 1 failed
+   the rule (relative change < 10⁻⁶) in at least one fold at 1,000 sweeps.
+   The selection (K1q7 over K2q6 by 15.8) compared converged with
+   unconverged fits. In the next run, step 2 gets more sweeps and the
+   selection is accepted only when the compared fits converged.

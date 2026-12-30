@@ -2421,7 +2421,12 @@ with the D30 behaviour covariates. Results: `results/nx25/`; figures
 nonzero edges, so edge count varies (711–1,007) and falls with PMA
 (PIPELINE.md open point 1; question sent to Anchal 2026-12-29).*
 
-**Step 2.** K = 1, q = 7 selected (runner-up K2q6).
+**Step 2.** K = 1, q = 7 selected (runner-up K2q6, 15.8 lower). **Caveat:**
+all eight K = 1 fits converged, but the K = 2 fits with q = 1–7 did not
+meet the convergence rule in at least one fold at 1,000 sweeps (o25: all 16
+converged). The K = 2 scores may be underestimated, so the K choice is not
+secure. The final K1q7 fit meets the rule (relative change 1.2 × 10⁻⁷);
+bootstraps and permutations 1,000 / 1,000 converged.
 
 **Step 3: one global axis.** Axis 1 holds **94.3%** of the variance (95% CI
 93.5–95.0%); all 12 lobes load 0.78–0.83. It is the only axis above the
