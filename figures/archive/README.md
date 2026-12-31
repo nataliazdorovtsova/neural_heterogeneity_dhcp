@@ -1,6 +1,18 @@
-> **Archived 2026-12-03.** This README describes the earlier runs. Their figures
-> moved here from `figures/` (v1 → `v1/`, and `d18/`, `bin10/`, `bin10_no7/`).
-> The current run is in `figures/w25/`; see `figures/README.md`.
+> **Archive.** Figures of earlier runs; the current run is in `figures/`
+> (see `figures/README.md`).
+>
+> | folder | run | data | status |
+> |---|---|---|---|
+> | `nx25/` | `nx25` (D28, D29) | o25 networks (variable edge count), networkx subgraph centrality (binary, logged), 12 lobes | archived 2026-12-31; provisional result (S47): axis 1 tracked edge count |
+> | `o25/` | `o25` (D25–D27) | each infant's own 25% network (perbin25_mst), weighted strength-normalised communicability, 12 lobes | archived 2026-12-31; complete (S44, S45); `iter2000/` = first step 3b fit |
+> | `w25/` | `w25` (D24) | Anchal's group consensus mask ∪ own MST, weighted communicability, 12 lobes | archived 2026-12-31; complete (S43); `b13b_pls_d22` = PLS with the D22 scores |
+> | `bin10_no7/`, `bin10/` | D19–D23 | binarised networks (8–12% density), communicability, 12 lobes | archived 2026-12-03 |
+> | `d18/` | D18 | 270 regional features, one clustering normaliser | archived 2026-12-03 |
+> | `v1/` | original run | 270 regional features, clustering normalised per infant | archived 2026-12-03 |
+>
+> SUPPLEMENT entries written before an archive date name the old paths
+> (`figures/<run>/`); these are now under `figures/archive/<run>/`.
+> The text below is the README of the earliest runs (v1, d18).
 
 # Figures
 

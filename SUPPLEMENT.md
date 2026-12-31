@@ -2165,7 +2165,7 @@ infant's maximum spanning tree, original weights
 DATA_PROVENANCE.md). Twin-safe cohort (`scripts/make_family_cohort.py`:
 568 train, 102 validation; 9 infants moved across the split, 26 across
 folds). The D20 seven excluded (D24 addendum 2). Numbers:
-`results/w25/`; figures: `figures/w25/` (README there).*
+`results/w25/`; figures: `figures/archive/w25/` (README there).*
 
 **Features (`scripts/build_dense_lobes.py`).** 670 sessions; 952–1,077
 edges (median density 0.27; r = −0.43 with PMA at scan); total weight
@@ -2244,7 +2244,7 @@ lobe values do not covary with infant characteristics, polygenic scores or
 
 ## S44 Run o25 (each infant's own 25% network) and total connection weight (D25, D26)
 
-*2026-12-04 to 09. Run `o25`: `results/o25/`, `figures/o25/`. Network:
+*2026-12-04 to 09. Run `o25`: `results/o25/`, `figures/archive/o25/`. Network:
 `perbin25_mst` (each infant's top 25% of edges per distance bin + own
 maximum spanning tree, weighted; the stack of runs v1 and d18). Method as
 w25 (S43); w25's cohort; the D20 seven excluded. PLS polygenic block: the
@@ -2362,7 +2362,7 @@ an independent replication.
 **3. Step 3b refit (20,000 iterations).** The final fit now converges
 (relative change 4.6 × 10⁻¹⁰ at iteration 20,000). Same model (L1_q7).
 First-fit results are kept in `results/o25/*_iter2000/` and
-`figures/o25/iter2000/`; `figures/o25/` now holds the refit figures.
+`figures/archive/o25/iter2000/`; `figures/archive/o25/` now holds the refit figures.
 
 | | first fit (2,000, not converged) | refit (20,000, converged) |
 |---|---|---|
@@ -2382,7 +2382,7 @@ convergence caveat in S44 did not affect any conclusion.
 
 *2026-12-09. `build_dense_lobes.py --measure nx_subgraph` (job 4862325),
 `run_pls.py --prs-primary d22 --beh-age questionnaire` (4862326). Results:
-`results/nx25/pls_nx25/`; figure `figures/nx25/b13_pls`.*
+`results/nx25/pls_nx25/`; figure `figures/archive/nx25/b13_pls`.*
 
 **Features.** `nx.subgraph_centrality` on each infant's own 25% network
 (binary; equals the diagonal of `nx.communicability`, checked on 5
@@ -2417,7 +2417,7 @@ PMA). The D20 seven are not outliers here (min z −1.5).
 *2026-12-29/30. networkx subgraph centrality (binary, logged, 12 lobes) on
 each infant's own `perbin25_mst` network; the whole pipeline as o25. Step 6
 with the D30 behaviour covariates. Results: `results/nx25/`; figures
-`figures/nx25/`. **Provisional:** the networks keep 25% of each infant's own
+`figures/archive/nx25/`. **Provisional:** the networks keep 25% of each infant's own
 nonzero edges, so edge count varies (711–1,007) and falls with PMA
 (PIPELINE.md open point 1; question sent to Anchal 2026-12-29).*
 

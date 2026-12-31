@@ -37,10 +37,18 @@ if RUN not in RUNS:
     raise ValueError(f"NH_RUN={RUN!r}: expected one of {sorted(RUNS)}")
 FEATURE_SET = RUNS[RUN]
 RESULTS = PROJECT / "results" if RUN == "v1" else PROJECT / "results" / RUN
-# Figures: the current run in figures/<run>/; earlier runs moved to
-# figures/archive/<run>/ on 2026-12-03 (v1 to figures/archive/v1/).
-ARCHIVED_RUNS = ("v1", "d18", "bin10", "bin10_no7")
-FIGURES = PROJECT / "figures" / ("archive" if RUN in ARCHIVED_RUNS else "") / RUN
+# Figures (2026-12-31, Natalia): the current run's figures sit directly in
+# figures/; its threshold check in figures/<run>/; every other run in
+# figures/archive/<run>/. When the current run changes, move the old run's
+# figures to figures/archive/<run>/ and update these two names.
+CURRENT_RUN = "fx25"
+CURRENT_CHECKS = ("fx20",)
+if RUN == CURRENT_RUN:
+    FIGURES = PROJECT / "figures"
+elif RUN in CURRENT_CHECKS:
+    FIGURES = PROJECT / "figures" / RUN
+else:
+    FIGURES = PROJECT / "figures" / "archive" / RUN
 # A run may drop named infants (a sensitivity check): results/<run>/excluded_infants.csv
 # with a dhcp_id column. scripts/run_spec.load() applies it, so every model fit,
 # selection and baseline in that run sees the same infants.
