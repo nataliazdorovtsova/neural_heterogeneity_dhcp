@@ -17,6 +17,8 @@ import argparse
 import json
 import time
 
+import os
+
 import numpy as np
 import jax.numpy as jnp
 
@@ -27,7 +29,7 @@ from scripts.run_spec import load
 
 OUT = paths.RESULTS / "scale"
 N_START = 5
-N_ITER = 1000
+N_ITER = int(os.environ.get("NH_CV_NITER", 1000))   # same sweep budget as steps 2-3 (D32 runs: 5000)
 Q_ALL = range(0, 8)
 
 SPECS = ([dict(layer=0, q=q, motion=False) for q in Q_ALL]

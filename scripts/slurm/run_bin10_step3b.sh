@@ -20,7 +20,7 @@ for a in "$@"; do
 done
 RUN=${NH_PIPE_RUNS:-bin10_no7}   # NH_PIPE_RUNS=w25 for run w25
 CONC=${NH_PIPE_CONC:-24}
-R="export NH_RUN=${RUN};"
+R="export NH_RUN=${RUN}; export NH_CV_NITER=${NH_CV_NITER:-1000};"   # NH_CV_NITER: CV sweeps, as steps 2-3
 N_SPECS=39   # len(scripts/run_scale_cv.SPECS): L0 q0-7, L1 q0-7, L2 q1-7, L1+motion q0-7, L1 hinge q0-7
 
 jid() {

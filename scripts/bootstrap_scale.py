@@ -9,6 +9,7 @@ Writes scale/boot/chunk<c>.npz with every replicate's parameters.
 """
 
 import argparse
+import os
 
 import numpy as np
 import jax.numpy as jnp
@@ -35,7 +36,7 @@ def main():
     for r in range(a.n):
         Xb = ms.simulate(np.random.default_rng(1000 * a.chunk + r), B, Z, p, layer, q)
         Xb, *_ = standardise(Xb)
-        pb, tr = ms.fit(Xb, B, Z, p, h, layer=layer, q=q, n_iter=1000)
+        pb, tr = ms.fit(Xb, B, Z, p, h, layer=layer, q=q, n_iter=int(os.environ.get("NH_CV_NITER", 1000)))
         tr = np.asarray(tr)
         ok.append(bool(np.isfinite(tr[-1]) and abs(tr[-1] - tr[-2]) / abs(tr[-1]) < 1e-6))
         for k in ms.Params._fields:
