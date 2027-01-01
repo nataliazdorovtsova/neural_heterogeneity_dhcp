@@ -2612,3 +2612,136 @@ each strand; n = 411 genes, 515 behaviour).**
 3. Polygenic scores do not map onto lobes or axes (both strands null). The
    ADHD / schizophrenia → lower total weight result (D26) survives the
    change of network and threshold.
+
+---
+
+## S49 Robustness of strand 3, and why step 3's test cannot see axis 4
+
+*2027-01-01. `run_pls.py --confounds-only` (job 4882756; outputs
+`pls*/confounds_summary.json`), `scripts/sim_minor_axis_test.py` (4882764;
+`scale/minor_axis_test.json`), figure `b18_axis4` (`scripts/fig_axis4.py`).*
+
+**PLS with extra covariates** (residualised from both blocks; 10,000
+permutations and bootstraps). These re-run the two primary analyses of each
+strand as sensitivity checks; they are not new tests and are not corrected
+as a family. The largest axes p-value would still pass Bonferroni over the
+four axes × behaviour rows (0.003 × 4 = 0.012).
+
+| analysis | + motion, density: fx25 / fx20 p (held-out r) | + mother's education too: fx25 / fx20 p (held-out r) |
+|---|---|---|
+| axes × behaviour (n = 511 / 495) | 0.003 (0.21) / 0.001 (0.20) | 0.002 (0.20) / 0.001 (0.18) |
+| lobes × behaviour | 0.083 (0.27) / 0.21 (0.21) | 0.089 (0.26) / 0.20 (0.24) |
+| axes × PRS (n = 408 / 400) | 0.54 / 0.67 | 0.61 / 0.63 |
+| lobes × PRS | 0.59 / 0.44 | 0.61 / 0.51 |
+
+Axis 4 stays the only reliable axis (BSR 4.8 / 6.6; with mother's
+education 4.1 / 5.4). Earlier sensitivity runs (S48 outputs): ranks
+p = 0.001 / 0.0002 (held-out r = 0.23 / 0.24); + total weight and edge count
+p = 0.0009 / 0.0002. **The axes × behaviour result survives every
+adjustment available; the lobes × behaviour result (strand 2) does not
+survive motion and density** (it was the global level, which tracks
+density, S48).
+
+**Step 3's permutation test and small axes.** Step 3 (Horn's parallel
+analysis) compares each axis's share of the total variance with the shares
+from lobe-shuffled data, where no axis dominates (null 95th percentile
+≈ 0.09–0.11 at every rank). After axis 1 takes 92–96%, a later axis's share
+is < 0.05 even when real. Simulation: data from the step 3b covariance at
+40 weeks (C40; n = 561; 500 datasets per scenario), tested on the sample
+covariance (its shares equal the model's to 3 decimals on the real data).
+
+| test | A: axis 4 real (C40) — passes axis 4 | B: only 3 axes — passes axis 4 (false positive) |
+|---|---|---|
+| parallel analysis (step 3), p_fwe or p_rank | 0% (fx25), 0% (fx20) | 0% |
+| sequential factor-analysis test | 100%, 100% | 0%, 0% |
+
+The sequential test (revised parallel analysis; Green et al. 2012): for
+rank k the null is a maximum-likelihood factor analysis with k − 1 factors
+fitted to the data, 200 Gaussian datasets from it; p = share of null
+k-th eigenvalues ≥ the observed one. **A first version was wrong:** it built
+the null from the top k − 1 eigen-components plus the leftover diagonal,
+which spreads the leftover variance over all 12 directions, makes the null
+too small, and "found" axis 4 in 100% of scenario-B datasets. Caught by
+scenario B before use; replaced by the factor-analysis null.
+
+**On the real data** (training infants, 1,000 null datasets): sequential
+p for axes 1–7 = 0.001, 0.001, 0.001, **0.001**, 0.017, 0.002, 0.67 (fx25);
+0.001, 0.001, 0.001, **0.001**, 0.008, 0.001, 0.26 (fx20). It retains **6
+axes**, as step 2 did (q = 6); step 3b's q = 7 keeps one axis this test does
+not support. **Axis 4 is larger than expected if only axes 1–3 existed.**
+Caveat: the null assumes Gaussian residuals.
+
+**Reading.** Axis 4 failing step 3 says nothing about whether it is real:
+that test cannot pass any axis after one takes > 90%. A test suited to the
+question retains axis 4 at both thresholds, with a controlled false-positive
+rate in simulation. Together with its bootstrap stability (S48) and its
+behaviour link surviving all covariates, axis 4 is a real, small dimension
+of variation.
+
+---
+
+## S50 Is axis 4 a maturational pattern? (three brain checks)
+
+*2027-01-01. `scripts/axis4_maturation.py` (job 4882772); outputs
+`scale/axis4_maturation.json`, `scale/axis4_regions.csv`; figure
+`b19_axis4_maturation` (fx25 top level, fx20 in `figures/fx20/`).*
+
+Question (Natalia): axis 4 is occipital/temporal vs parietal, and occipital
+cortex matures early. Is axis 4 an "ahead for age" pattern, and does it
+support early small differences diverging over development?
+
+**1. Ahead for age? No; if anything slightly the reverse, and weak.**
+From the model's mean trajectory, the direction in which the 12 lobes move
+with PMA, after removing the global (axis 1) part, was compared with each
+axis (cosine; mean over the training infants' ages; 95% intervals from the
+500 / 482 bootstrap fits). Axis 4: cos = **−0.30** (−0.46 to −0.02; fx20
+−0.26, −0.42 to 0.00). A random direction gives |cos| ≈ 0.30, and the value
+changes with age (+0.2 at 32 weeks, −0.5 at 40, −0.2 at 44). Axes 2, 3 and 5
+align more (+0.36 to +0.42). So infants high on axis 4 do not look older
+than their PMA; the small negative value would mean slightly younger.
+(The global share of the age change differs by threshold: 19% at fx25, 76%
+at fx20; the average regional value barely changes with PMA at fx25.)
+
+**2. Region map: a visual-cortex vs parietal contrast.** Each region's
+age-adjusted log communicability regressed on all 7 axis positions (n = 742;
+SEs clustered by family; BH over 90). **44 / 47 of 90 regions pass FDR**
+(16 positive, 28 / 31 negative).
+- Positive, at both thresholds: inferior occipital L, cuneus L/R, calcarine
+  L/R, lingual L/R, fusiform R (visual cortex; coefficients 0.09–0.19).
+- Negative: inferior parietal L/R, supramarginal L/R, angular L,
+  **postcentral L/R** (−0.11 to −0.21), olfactory.
+- Yeo networks (adult atlas, a coarse guide in neonates): visual mean +0.09 /
+  +0.10; every other network negative, **including somatomotor (−0.035 /
+  −0.047)**. Primary (visual + somatomotor) vs association: p = 0.002 /
+  0.008, but that is carried by visual alone; primary somatosensory cortex
+  (postcentral), which also matures early, is on the negative side.
+- Vs each region's own age change relative to the mean: ρ = −0.17 (naive
+  p = 0.10) / −0.22 (0.037), in the same direction as check 1 (the
+  visual regions change less with age than the rest). No spatial null for
+  AAL90; descriptive only.
+The lobes define the axes, so the map is not independent of the lobe
+loadings; what it adds is that within the occipital lobe all visual regions
+carry the pattern, and within the parietal lobe it is the inferior parietal /
+supramarginal / angular and postcentral regions.
+
+**3. Spread with age: axis 4 converges, like everything else.** SD of the
+unscaled axis 4 scores (training infants; unit variance at 40 weeks) in PMA
+bins < 33, 33–35, 35–37, 37–39, 39–41, ≥ 41 (n = 32, 31, 55, 61, 150, 232):
+1.54, 1.03, 0.82, 1.05, 0.92, 1.04 (fx25; fx20 1.67 … 0.98). Trend
+log(score²) ~ PMA: SD at 30 weeks = 1.20 × the 40-week SD (p = 0.11; fx20
+1.30, p = 0.036), close to the model's shared curve (1.26 / 1.29). After
+rescaling by that curve, no trend (p = 0.94 / 0.80): axis 4's spread follows
+the shared curve, as the cross-validation (L1 over L2, S48) implied. The
+larger spread comes from the infants scanned before 33 weeks.
+
+**Reading.**
+1. Axis 4 is best described as **visual cortex vs inferior parietal and
+   somatosensory cortex**, relative to the infant's global level. It is not
+   an "early-maturing vs late-maturing" axis: somatosensory cortex matures
+   early but sits on the negative side.
+2. It is not an "ahead for age" pattern. If anything it leans the other
+   way, but the alignment is at the level of a random direction.
+3. Over 29–45 weeks infants **converge** on axis 4 (as on every axis).
+   These data give no sign of divergence in the brain during the newborn
+   period, so the cascade idea (early small differences that amplify) can
+   only be tested with later brain or behaviour data.

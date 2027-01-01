@@ -106,3 +106,7 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
     `NH_CV_NITER` fix). **New:** the global level still follows the infant's
     pre-threshold density (axis 1 β ≈ 0.8, S48), and step 3b axes 5–6 are not
     stable one by one (S48); axes 1–4 are.
+11. **Step 3's permutation test cannot pass a small axis after one takes > 90%
+    (S49 simulation).** The sequential factor-analysis test
+    (`scripts/sim_minor_axis_test.py`) retains 6 axes at fx25 and fx20,
+    including axis 4. Report it beside step 3's test.

@@ -38,6 +38,14 @@ PLS 2, behaviour: the 7 CBCL syndrome t-scores + 3 ECBQ scales, infants with
 analyses with total edge weight and edge count as extra covariates
 (sensitivity, D24 addendum 2).
 
+--confounds-only (S49, sensitivity; writes confounds_summary.json and nothing
+else): the two primary analyses again with extra covariates residualised from
+both blocks:
+  *_artefacts   + log motion and pre-threshold density
+  *_confounds   + log motion, pre-threshold density and mother's age at
+                leaving full-time education (the only socioeconomic proxy in
+                the dHCP release; infants without it dropped).
+
 Primary family (D24 addendum 2): prs_condition (or prs_d22, D25) and behaviour. BH FDR over
 their two LV1 p-values; later LVs tested in order only where LV1 passes.
 The other analyses are sensitivity analyses.
@@ -92,6 +100,15 @@ def with_totals(covfun):
     """Sensitivity (D24 addendum 2): + total edge weight and number of non-zero
     edges of the infant's network (results/<run>/network_totals.csv)."""
     return lambda d: np.column_stack([covfun(d), d.total_weight, d.n_edges])
+
+
+CONFOUNDS = {"artefacts": ["log_motion", "density_unthresh"],
+             "confounds": ["log_motion", "density_unthresh", "mother_education"]}
+
+
+def with_extra(covfun, cols):
+    """Sensitivity (S49): covfun's covariates + the given columns."""
+    return lambda d: np.column_stack([covfun(d)] + [d[c].values.astype(float) for c in cols])
 
 
 def add_totals(d):
@@ -183,6 +200,8 @@ def main():
                     help="age covariates of the behaviour PLS: + PMA spline (D24) or questionnaire age only (D28)")
     ap.add_argument("--brain", choices=("lobes", "axes"), default="lobes",
                     help="brain block: the 12 lobe z-scores, or the axis positions of the step 3b model (D33)")
+    ap.add_argument("--confounds-only", action="store_true",
+                    help="S49: only the primary analyses + motion, density [, mother's education]")
     a = ap.parse_args()
     global OUT, PRIMARY_PLS, BEH_QUESTIONNAIRE_AGE_ONLY, BRAIN_BLOCK, BRAIN_COLS
     BRAIN_BLOCK = a.brain
@@ -207,6 +226,20 @@ def main():
     assert set(PER_CONDITION) <= set(psych) and len(psych) == 27
     assert len(D22) == 10 and set(D22) <= set(psych)
     main_cols = D22 if prs_main == "prs_d22" else PER_CONDITION
+    if a.confounds_only:
+        b = load_behaviour(a.positions)
+        b = b.dropna(subset=CBCL + ECBQ + BRAIN_COLS + ["age_cbcl_clean", "age_ecbq_clean", "ga_birth", "scan_age"])
+        out = []
+        for key, cols in CONFOUNDS.items():
+            out.append(run_one(f"{prs_main}_{key}", d.dropna(subset=cols).reset_index(drop=True), main_cols,
+                               with_extra(prs_covariates, cols), False, a.n_perm, a.n_boot))
+            out.append(run_one(f"behaviour_{key}", b.dropna(subset=cols).reset_index(drop=True), CBCL + ECBQ,
+                               with_extra(behaviour_covariates, cols), False, a.n_perm, a.n_boot))
+        summ = dict(run=paths.RUN, positions=a.positions, brain=BRAIN_BLOCK, n_perm=a.n_perm, n_boot=a.n_boot,
+                    confounds=CONFOUNDS, analyses=out)
+        (OUT / "confounds_summary.json").write_text(json.dumps(summ, indent=2, default=float))
+        print(json.dumps(summ, indent=1, default=float))
+        return
     out = [run_one(prs_main, d, main_cols, prs_covariates, False, a.n_perm, a.n_boot)]
     if prs_main == "prs_d22":
         out.append(run_one("prs_condition", d, PER_CONDITION, prs_covariates, False, a.n_perm, a.n_boot))
