@@ -2458,3 +2458,157 @@ main difference between infants is how many edges they kept: axis 1 is
 density (r = 0.90). This confirms PIPELINE.md open point 1 empirically. The
 regional (axes 2+) and genetic results cannot be read until the thresholding
 is settled.
+
+---
+
+## S48 Runs fx25 (main) and fx20 (check): fixed-count networks, networkx communicability, steps 2–6 and both PLS strands (D31–D33)
+
+*2026-12-30 to 2027-01-01. Networks: every infant keeps the same number of
+strongest edges per distance bin (quota = round(p × possible edges in the
+bin), two longest bins merged, 9 bins) + own maximum spanning tree;
+p = 0.25 (fx25: 1,004–1,026 edges) and p = 0.20 (fx20: 812–831 edges).
+Brain measure: `nx.communicability` on the binary network, each region's
+mean off-diagonal row, log, mean per lobe (12). Results: `results/fx25/`,
+`results/fx20/`; figures `figures/` (fx25) and `figures/fx20/`. Sweep budget
+`NH_CV_NITER=5000` in steps 2–3b, `NH_SCALE_NITER=20000` for the 3b final fit.*
+
+**Convergence (rule: relative change < 10⁻⁶).**
+- Step 2: all 16 CV fits and both final fits converged at both thresholds.
+- Step 3: permutations 1,000 / 1,000 and bootstraps 1,000 / 1,000.
+- Step 3b, first attempt at 1,000 sweeps: the CV and bootstrap scripts still
+  had a hard-coded 1,000-sweep budget (missed when D32 raised the budget for
+  steps 2–3). fx25: 3 of 39 specifications did not converge; fx20: 14 of 39,
+  including the selected L1_q7 and its nearest competitors, and only 257 of
+  500 bootstraps. **That run was not used** (snapshots kept in
+  `results/fx2*_snap_3bcv1000/`). The scripts now read `NH_CV_NITER`
+  (commit d3fedba) and step 3b was rerun at 5,000 sweeps.
+- Step 3b rerun: fx25 39 / 39 converged; fx20 34 / 39 (the 5 unconverged
+  are all layer 2, q = 2, 3, 4, 5, 7, and are 48–495 points (2.1–11.8 SE)
+  behind the selected model; at fx25, where all of layer 2 converged, the
+  best layer-2 model is 44 points (3.4 SE) behind). Final fits converged
+  (relative change 3.7 × 10⁻¹⁰ / 1.1 × 10⁻⁹). Bootstraps 500 / 500 and
+  482 / 500.
+
+**Step 2.** K = 1, q = 6 at both thresholds (runners-up K2q5 / K2q7).
+
+**Step 3: one global axis.** Axis 1 holds 96.1% (fx20: 92.1%) of the
+variance; all 12 lobes load ≈ 0.94–0.98. Only axis 1 beats the permutation
+null (p_fwe = 0.001; others 1.0); split-half median 1.0. Axis 1 vs
+age-adjusted pre-threshold density r = 0.60 / 0.57 (nx25: 0.90); vs
+edge count r = 0.04 / −0.01; vs motion 0.20 / 0.17.
+
+**Step 3b.** Selected **L1_q7** at both thresholds (spread changes with age,
+quadratic curve, q = 7). We follow it (D33), so steps 4–6 and both PLS
+analyses use 7 axes, while step 3 tested the step 2 model with 6. Spread at
+30 weeks = 1.26 × the 40-week spread (1.13–1.33); fx20 1.29 (1.16–1.36).
+Axis shape in infants < 35 vs ≥ 35 weeks does not differ from random splits
+(p = 0.12–0.47). Shares of shared variance at 40 weeks (fx25): 96.1, 1.7,
+0.63, 0.48, 0.23, 0.21, 0.16%. Model lobe z-scores vs the direct D24 ones:
+r = 0.985–0.99 per lobe (open point 3).
+
+**Axis stability (`scripts/check_axis_stability.py`; saved bootstrap fits, no
+refitting; `scale/axis_stability.json`).** |cosine| between each original axis
+and the same-rank bootstrap axis:
+
+| axis | fx25 median (2.5%) | fx25 share > 0.9 | fx20 median (2.5%) | fx20 share > 0.9 |
+|---|---|---|---|---|
+| 1 | 1.00 (1.00) | 100% | 1.00 (1.00) | 100% |
+| 2 | 1.00 (0.99) | 100% | 1.00 (1.00) | 100% |
+| 3 | 0.99 (0.92) | 98% | 0.99 (0.88) | 97% |
+| 4 | 0.99 (0.93) | 98% | 0.99 (0.87) | 97% |
+| 5 | 0.92 (0.18) | 56% | 0.74 (0.05) | 27% |
+| 6 | 0.90 (0.18) | 50% | 0.74 (0.05) | 26% |
+| 7 | 0.80 (0.07) | 31% | 0.94 (0.67) | 74% |
+
+Axis 4 is the best match at rank 4 in 100% / 99.6% of resamples; infants'
+axis 4 scores correlate median r = 0.99 with the original (2.5th percentile
+0.91 / 0.85). Axes 5 and 6 have near-equal variance and swap or mix between
+resamples: **not interpretable one by one.** Axis 4 loadings whose 95%
+interval excludes 0 (same at both thresholds): occipital L/R + (0.10–0.16),
+temporal + (0.05–0.06; left borderline at fx20), parietal L/R − (−0.08 to
+−0.15), subcortical − (−0.03 to −0.06); frontal and limbic ≈ 0. A posterior
+contrast, occipital/temporal vs parietal, relative to the global level.
+
+**Step 4 (n = 663).**
+- Lobes (BH 72): GA at birth → higher communicability in 10 of 12 lobes
+  (β ≈ +0.09 SD per week; fx20: 3 of 12); preterm → lower in 11 (fx20: 9);
+  male → lower in 12 (both). **The GA positive control is back at the lobe
+  level** (lost in w25 and nx25), weaker at 20%.
+- Axes 1–3 (Bonferroni 18): axis 3 ~ birth-weight z (β −0.18 / −0.19) and
+  head circumference (−0.42 / −0.45), p_bonf < 0.001. fx20 only: axis 3 ~ GA
+  (+0.15, p_bonf = 0.005) and axis 1 ~ male (−0.24, p_bonf = 0.048). GA → axis 1
+  nominal at both (p = 0.010 / 0.025). All passing tests hold in training
+  only, without < 32 weeks, with motion and with constant spread.
+- **Artefact check: axis 1 ~ pre-threshold density β = 0.80 / 0.75
+  (p < 10⁻³¹), every lobe ≈ 0.72–0.76**; motion β = 0.24 / 0.21. Fixing the
+  edge count removed the edge-count effect but the global level still tracks
+  how dense the infant's raw connectome was.
+- Axes 4–7 (`scripts/check_axes4to7_covariates.py`, not part of step 4's
+  families): axis 4 ~ motion β = −0.08 / −0.10 (p = 0.04 / 0.01), ~ density
+  +0.19 / +0.11 (p = 0.002 / 0.06), ~ birth-weight z −0.09 (p = 0.02);
+  r with PMA −0.03. No large artefact load on axis 4.
+
+**Step 5 (n = 411).** No primary result: smallest q = 0.32 (fx20: 0.09);
+lobes 0.99 / 0.67. Positive controls (volume, FA, ICVF PRS) all p > 0.1.
+**Exploratory PRS × PMA (BH 30) passes at both thresholds:** on axis 1,
+ADHD (β = 0.23, q = 0.018 / 0.016), anxiety (0.23, q = 0.031 / 0.016),
+autism (0.19, q = 0.045 / 0.016); fx25 also autism on axis 3 (q = 0.045);
+fx20 also schizophrenia (q = 0.041) and depression (q = 0.044). Higher PRS
+goes with a steeper age change of the global axis. Pre-specified as
+exploratory and flagged (plan section 5); supplementary only. Step 5b:
+smallest q = 0.41 / 0.30.
+
+**Step 6 (n = 518 CBCL, 516 ECBQ).** Nothing passes: smallest q = 0.33 /
+0.43 (axes), 0.20 / 0.28 (lobes; withdrawn ~ right limbic, frontal,
+parietal, β ≈ 0.13).
+
+**Total connection weight (log sum of FBC weights of the fixed-count
+network; edge count now constant, so this is mean edge weight).** D26 holds:
+ADHD PRS β = −0.071 (q = 0.018; fx20 −0.070, q = 0.021), schizophrenia
+−0.086 (q = 0.026; −0.084, 0.030). Holds with head circumference
+(ADHD −0.074, p = 0.0007) or birth weight added. fx25 training: ADHD −0.063,
+schizophrenia −0.085; validation (n = 60): −0.13 and −0.23, one-sided
+p = 0.034 and 0.036. All 12 lobes negative for both scores; ADHD passes in
+6 lobes (fx20: 6), schizophrenia in 5 (fx20: 4); no lobe
+stands out relative to the global level (smallest q = 0.78 / 0.98).
+
+**PLS (10,000 family permutations and bootstraps; BH over the two LV1 within
+each strand; n = 411 genes, 515 behaviour).**
+
+| strand | block | fx25 LV1 p (q) | fx20 LV1 p (q) | held-out r (p) |
+|---|---|---|---|---|
+| 2 lobes | 10 PRS | 0.68 (0.68) | 0.35 (0.35) | — |
+| 2 lobes | 10 behaviour | **0.022 (0.043)** | 0.051 (0.10) | 0.19 (0.042) / 0.14 (0.11) |
+| 3 axes | 10 PRS | 0.39 (0.39) | 0.41 (0.41) | — |
+| 3 axes | 10 behaviour | **0.0009 (0.0018)** | **0.0003 (0.0006)** | 0.20 (0.042) / 0.18 (0.048) |
+| check: direct lobes (D24) | behaviour | 0.037 (0.073) | 0.063 (0.13) | — |
+
+- **Strand 2, behaviour:** LV1 is the global level (all 12 lobes BSR 8–25,
+  structure r ≈ 0.97–0.99). Behaviour side: only withdrawn is reliable
+  (BSR 4.1; surgency and negative affect ≈ 2.1). Higher global
+  communicability ↔ more withdrawn. Passes at 25% only; given axis 1 ~
+  density (β = 0.8), not read as a regional finding.
+- **Strand 3, behaviour:** LV1 carries 69% / 67% of the cross-covariance.
+  Brain side: **axis 4** (BSR 4.7 / 6.7, structure r = 0.69 / 0.83); axis 1
+  −2.3 at fx25 only. Behaviour side: withdrawn (−5.6 / −6.0), attention
+  problems (−5.6 / −5.4), anxious-depressed (−4.4 / −4.9), negative affect
+  (−3.5 / −3.1), emotionally reactive (−3.4 / −3.8), aggressive (−2.3 / −3.5),
+  sleep (−2.3 / −2.9); surgency and effortful control ≈ 0. **Higher axis 4 ↔
+  fewer emotional and behavioural problems at 18 months.** Axes 5–6 get
+  small weights, so their instability does not carry the result.
+
+**Reading.**
+1. Fixed-count networks did what they were meant to: axis 1 no longer
+   follows edge count, and the GA positive control returns at lobe level.
+   The global level still follows pre-threshold density (β ≈ 0.8), so the
+   global axis and the strand 2 PLS mix biology with raw-connectome density.
+2. The one new, threshold-robust result is strand 3: a small but stable
+   posterior axis (axis 4; 0.5–0.75% of shared variance) that predicts
+   broad emotional and behavioural problems at 18 months, in held-out
+   infants too. It did not pass the step 3 permutation test; that
+   share-based null is conservative for small axes after one axis takes
+   > 90% (as noted in S47), so the claim is "reproducible and linked to
+   behaviour", not "larger than chance by variance alone".
+3. Polygenic scores do not map onto lobes or axes (both strands null). The
+   ADHD / schizophrenia → lower total weight result (D26) survives the
+   change of network and threshold.

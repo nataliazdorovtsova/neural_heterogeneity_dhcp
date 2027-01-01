@@ -2,20 +2,19 @@
 
 What each step does **now**, for the primary run. Every run must match this
 table; a change to any row is a decision (DECISIONS.md) and is applied to
-every row that shares the element. Last audited: 2026-12-29 (D29, D30).
+every row that shares the element. Last audited: 2026-12-29 (D29, D30);
+updated 2027-01-01 for the fx25 / fx20 runs (D31–D33, S48).
 
 ## Shared elements (all steps)
 
 | element | current choice | decision | where in code |
 |---|---|---|---|
-| Primary run | `nx25` → **`fx25`** (from D32; nx25 provisional, S47) | D28, D29, D32 | `paths.RUNS` |
-| Infants | earliest scan per infant, 670; family-safe split 568 training / 102 validation; the D20 seven excluded | D3, D20, D24 add. | `results/nx25/cohort/`, `excluded_infants.csv`, applied by `run_spec.load()` and `build_dense_lobes.py` |
-| Network | each infant's own network: top 25% of edges per distance bin (10 bins) + own maximum spanning tree, FBC weights (`perbin25_mst`) | D25 | `paths.STACK` |
-| Brain measure, from the next run | **`nx.communicability`** (binary), each region's mean communicability with the other 89 regions, log, mean per lobe | D32 | `build_dense_lobes.py --measure nx_comm` |
-| Network, from the next run | **fixed count:** every infant keeps the same number of their strongest edges per distance bin (25% of possible; two longest bins merged, 9 bins) + own MST; FBC weights (`perbin25fix_mst_n753_nbins9`); check at 20% | D31 | `scripts/build_fixed_count_stack.py` |
+| Primary run | **`fx25`**; threshold check **`fx20`** (S48) | D31, D32 | `paths.RUNS`, `paths.CURRENT_RUN` |
+| Infants | earliest scan per infant, 670; family-safe split 568 training / 102 validation; the D20 seven excluded | D3, D20, D24 add. | `results/fx25/cohort/`, `excluded_infants.csv`, applied by `run_spec.load()` and `build_dense_lobes.py` |
+| Network | **fixed count:** every infant keeps the same number of their strongest edges per distance bin (25% of possible; two longest bins merged, 9 bins) + own maximum spanning tree; FBC weights (`perbin25fix_mst_n753_nbins9`, 1,004–1,026 edges); check at 20% (`perbin20fix_mst_n753_nbins9`, 812–831) | D31 | `scripts/build_fixed_count_stack.py`, `paths.STACK` |
 | Edges | edges that are zero in every primary infant removed (no effect on a nodal measure) | D28 | `build_dense_lobes.py` |
-| **Brain measure** | **networkx communicability: `nx.subgraph_centrality` (binary graph, no normalisation), log, mean per lobe (6 lobes × 2 hemispheres = 12)** | D28, D29 | `build_dense_lobes.py --measure nx_subgraph` → `results/features/nx25_comm_lobe.npz` |
-| Brain-side age adjustment | always: the brain values are adjusted for PMA at scan (factor-model positions in steps 3–6; direct lobe z-scores in PLS; a PMA spline when a brain variable is not age-adjusted, e.g. total weight) | D21, D24 add., D30 | see rows below |
+| **Brain measure** | **`nx.communicability`** (binary graph): each region's mean communicability with the other 89 regions, log, mean per lobe (6 lobes × 2 hemispheres = 12) | D32 | `build_dense_lobes.py --measure nx_comm` |
+| Brain-side age adjustment | always: the brain values are adjusted for PMA at scan (factor-model positions in steps 3–6 and both PLS strands (D33); direct lobe z-scores only as a PLS check; a PMA spline when a brain variable is not age-adjusted, e.g. total weight) | D21, D24 add., D30 | see rows below |
 | Genetic-side covariates | sex, GA at birth, PMA at scan (spline), ancestry PC1–10; EUR ancestry only (n = 411) | D9, D22, D28 | `run_bin10_step5.fit`, `run_pls.prs_covariates` |
 | Behaviour-side covariates | sex, GA at birth, questionnaire age (no PMA at scan) | D28, D30 | `run_bin10_step6.fit`, `run_pls.behaviour_covariates --beh-age questionnaire` |
 | Polygenic scores | the 10 D22 scores (one per condition); volume, ICVF, FA as positive controls | D22, D25 | `run_bin10_step5.PRIMARY` |
@@ -23,12 +22,12 @@ every row that shares the element. Last audited: 2026-12-29 (D29, D30).
 
 ## Steps
 
-| step | what | model / test | output (`results/nx25/`) |
+| step | what | model / test | output (`results/fx25/`, `results/fx20/`) |
 |---|---|---|---|
-| 1 Features | 12 lobe values per infant; age-adjusted lobe z-scores for PLS (age model chosen by held-out fit: M0/M1/M2) | `build_dense_lobes.py` | `features/`, `positions_nx25.csv` |
-| 2 Model selection | mixture of factor analysers with PMA-spline means; K = 1–2, q = 0–7; 5 family folds; one-SE rule. **Steps 3–6 use the selected model** | `run_spec.py`, `compare_models.py` | `selection.json` (2026-12-29: K = 1, q = 7) |
+| 1 Features | 12 lobe values per infant; age-adjusted lobe z-scores for PLS (age model chosen by held-out fit: M0/M1/M2) | `build_dense_lobes.py` | `features/`, `positions_fx25.csv` |
+| 2 Model selection | mixture of factor analysers with PMA-spline means; K = 1–2, q = 0–7; 5 family folds; one-SE rule. **Steps 3–6 use the selected model** | `run_spec.py`, `compare_models.py` | `selection.json` (fx25 and fx20: K = 1, q = 6; 5,000 sweeps, `NH_CV_NITER`) |
 | 3 Axes | selected model; 1,000 permutations (family-wise), 1,000 bootstraps, 10 split-halves | `run_bin10_step3.sh` | `step3_summary.json`, `positions.csv` |
-| 3b Spread with age | 39 specifications (layer 0/1/2, q = 0–7, + motion/hinge checks), CV + one-SE; final fit 20,000 iterations; positions rescaled by s(t). **3b selects its own q** | `run_bin10_step3b.sh` (`NH_SCALE_NITER=20000`) | `scale/`, `positions_scaled.csv` |
+| 3b Spread with age | 39 specifications (layer 0/1/2, q = 0–7, + motion/hinge checks), CV + one-SE; 5,000 sweeps in CV and bootstrap (`NH_CV_NITER`); final fit 20,000 iterations; positions rescaled by s(t). **3b selects its own q** (fx25 and fx20: L1_q7) | `run_bin10_step3b.sh` (`NH_CV_NITER=5000 NH_SCALE_NITER=20000`) | `scale/`, `positions_scaled.csv` |
 | 4 Infant characteristics | position ~ x + PMA spline [+ GA]; 6 predictors × axes 1–3, Bonferroni 18; × 12 lobes, BH 72; SEs clustered by family | `run_bin10_step4.py` | `step4/` |
 | 5 Polygenic scores | position ~ PRS + genetic-side covariates; 10 × axes 1–3, BH 30; lobes BH 120 | `run_bin10_step5.py` | `step5/` |
 | 5b Genetic factors | 5 factor means (Grotzinger groups), same model; BH 15 | `run_bin10_step5b.py` | `step5b/` |
@@ -39,17 +38,19 @@ every row that shares the element. Last audited: 2026-12-29 (D29, D30).
 ## Total connection weight (D26, D27; post hoc, exploratory)
 
 Not a nodal measure, so it does not depend on the brain measure: log of the
-sum of FBC edge weights of the same `perbin25_mst` network
-(`results/o25/network_totals.csv`, identical for nx25). Not age-adjusted, so
+sum of FBC edge weights of the same network (`results/<run>/network_totals.csv`;
+for fx25/fx20 the edge count is fixed, so this is mean edge weight). Not age-adjusted, so
 every model includes PMA: genetic side as above (PMA spline); behaviour side
 as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
-`WITH_SCAN_AGE`). Outputs in `results/o25/global_weight/`,
-`results/o25/weight_followup/`.
+`WITH_SCAN_AGE`). Outputs in `results/<run>/global_weight/`,
+`results/<run>/weight_followup/`.
 
 ## Secondary and archived runs
 
 | run | differs from the primary in | status |
 |---|---|---|
+| `fx20` | fixed count at 20% instead of 25% | threshold check (S48) |
+| `nx25` | `nx.subgraph_centrality` on each infant's own 25% network (edge count varies with PMA) | archived, provisional (S47) |
 | `o25` | strength-normalised weighted communicability (Crofts–Higham); steps 3–6 on K = 1 although step 2 chose K = 2; step 6 with PMA at scan | secondary (D29) |
 | `w25` | group consensus mask + MST; strength-normalised communicability | archived comparison (S43) |
 | `bin10`, `bin10_no7` | binarised density-averaged networks, shared (not family-safe) cohort | archived (S34–S42) |
@@ -77,8 +78,8 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
 3. **Two age adjustments of the same lobe values:** direct lobe z-scores
    (PLS) and factor-model positions (steps 4–6). bin10: r ≥ 0.977; to be
    checked on nx25. **From D33 the PLS uses the model's values too**; the
-   direct version stays only as a check (correlation reported for fx25/fx20).
-4. Step 3b chooses q separately from step 2 (o25: both 7). Steps 4–6 and both PLS analyses (D33) use the step 3b model's positions; step 3 tests the step 2 model.
+   direct version stays only as a check. fx25/fx20: r = 0.985–0.99 per lobe (S48).
+4. Step 3b chooses q separately from step 2 (o25: both 7; fx25/fx20: step 2 q = 6, step 3b q = 7). Steps 4–6 and both PLS analyses (D33) use the step 3b model's positions; step 3 tests the step 2 model.
 5. D26 behaviour models use linear PMA; D26 genetic models use a PMA spline.
 6. The validation infants have been looked at more than once; D27's
    "replication" is a consistency check within the same sample.
@@ -100,3 +101,8 @@ as step 6 **plus linear PMA at scan** (`run_global_weight.py` sets
    **weighted, strength-normalised** `exp(S^-1/2 W S^-1/2)`, which is our
    original measure (o25). To confirm with Anchal / the published methods
    before the next run.
+10. **Closed by S48 (fx25/fx20):** open point 1 (fixed count, D31) and the
+    convergence rule (point 8: all fits used converged; step 3b needed the
+    `NH_CV_NITER` fix). **New:** the global level still follows the infant's
+    pre-threshold density (axis 1 β ≈ 0.8, S48), and step 3b axes 5–6 are not
+    stable one by one (S48); axes 1–4 are.
