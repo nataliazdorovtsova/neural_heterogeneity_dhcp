@@ -35,6 +35,7 @@ model's axes vs genes and behaviour.
 | `b12_outcomes` | 6: behaviour at 18 months | `scripts/run_bin10_step6.py` |
 | `b16_pls_lobes` | PLS, strand 2: the model's 12 lobe z-scores × polygenic scores and × behaviour | `scripts/fig_pls.py --dir pls` |
 | `b17_pls_axes` | PLS, strand 3: positions on the model's axes × polygenic scores and × behaviour | `scripts/fig_pls.py --dir pls_axes` |
+| `b18_axis4` | strand 3: what axis 4 is (lobe loadings, on the brain) and its behaviour PLS pattern (S48, S49) | `scripts/fig_axis4.py` |
 | `b13_pls` | check: the same PLS on lobes age-adjusted directly (D24), not by the model | `scripts/fig_pls.py` |
 | `b14_global_weight` | total connection weight and the genetic check (D26) | `scripts/run_global_weight.py` |
 | `b15_lobe_strength` | lobe strength and the training / validation check (D27) | `scripts/run_weight_followup.py` |
