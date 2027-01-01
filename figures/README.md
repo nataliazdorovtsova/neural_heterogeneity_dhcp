@@ -15,10 +15,9 @@ the style of `figstyle.py`. Scripts find their folder through
 When the current run changes, its figures move to `archive/<run>/` and
 `paths.CURRENT_RUN` is updated.
 
-**Status, 2026-12-31:** the step 3b figures and everything after it
-(`b7b`, `b10`–`b12`, `b14`–`b17`) are being regenerated after the step 3b
-convergence rerun (5,000 sweeps). Until then, the committed figures are the
-step 2 and step 3 figures and `b13_pls`.
+**Status, 2027-01-01:** all figures are from the converged step 3b rerun
+(5,000 sweeps in model comparison and bootstrap; 20,000 in the final fit).
+`b10b` exists only for fx20, where GA at birth passes on an axis.
 
 ## Figures of the current run
 
